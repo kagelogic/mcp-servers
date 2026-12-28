@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.kagelogic/stock-photos-videos",
+  "title": "KageLogic Stock Photos and Videos",
+  "description": "Search stock photos and videos by keyword and return preview-ready media details.",
+  "version": "1.0.0",
+  "websiteUrl": "https://kagelogic.com/services/stock-photos-videos",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.kagelogic.com/mcp/stock-photos-videos",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "KageLogic API key as 'Bearer sk_...'; OAuth 2.1 login also works with this header.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "com.kagelogic": {
+        "docs": "https://kagelogic.com/services/stock-photos-videos",
+        "pricing": "prepaid credits"
+      }
+    }
+  }
+}

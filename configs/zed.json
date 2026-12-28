@@ -1,0 +1,94 @@
+{
+  "context_servers": {
+    "app-reviews": {
+      "url": "https://api.kagelogic.com/mcp/app-reviews",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
+    "baseball": {
+      "url": "https://api.kagelogic.com/mcp/baseball",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
+    "basketball": {
+      "url": "https://api.kagelogic.com/mcp/basketball",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
+    "football": {
+      "url": "https://api.kagelogic.com/mcp/football",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
+    "handball": {
+      "url": "https://api.kagelogic.com/mcp/handball",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
+    "ice-hockey": {
+      "url": "https://api.kagelogic.com/mcp/ice-hockey",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
+    "ongkir": {
+      "url": "https://api.kagelogic.com/mcp/ongkir",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
+    "stock-photos-videos": {
+      "url": "https://api.kagelogic.com/mcp/stock-photos-videos",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
+    "stock-sfx-music": {
+      "url": "https://api.kagelogic.com/mcp/stock-sfx-music",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
+    "stock-svg": {
+      "url": "https://api.kagelogic.com/mcp/stock-svg",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
+    "tennis": {
+      "url": "https://api.kagelogic.com/mcp/tennis",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
+    "text-to-speech": {
+      "url": "https://api.kagelogic.com/mcp/text-to-speech",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
+    "travel-places": {
+      "url": "https://api.kagelogic.com/mcp/travel-places",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
+    "volleyball": {
+      "url": "https://api.kagelogic.com/mcp/volleyball",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
+    "youtube-transcripts": {
+      "url": "https://api.kagelogic.com/mcp/youtube-transcripts",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    }
+  }
+}

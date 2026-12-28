@@ -1,0 +1,1397 @@
+{
+  "openapi": "3.2.1",
+  "info": {
+    "title": "stock-sfx-music API",
+    "version": "0.1.0",
+    "description": "Public Gateway REST API for stock-sfx-music. JSON success responses use { data, meta: { request_id } }; errors use { error: { code, message, request_id, details? } }. Raw streaming responses and MCP JSON-RPC follow their own protocols. MCP 2026-07-28 endpoint: /mcp/stock-sfx-music; MCP tools return the route output schema directly in structuredContent and are listed in x-mcp metadata."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Relative to Gateway origin so Swagger UI Try-it-out targets /v1/<service> same-origin."
+    }
+  ],
+  "tags": [
+    {
+      "name": "stock-sfx-music",
+      "description": "Product Service stock-sfx-music public API routes forwarded by Gateway."
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Gateway API key `sk_<32hex>_<32hex>.<43chars>` sent as `Authorization: Bearer <key>` on `/v1/*`. MCP `/mcp/<slug>` additionally accepts an OAuth 2.1 access JWT."
+      }
+    },
+    "schemas": {
+      "ApiMeta": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "code"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/v1/stock-sfx-music/search-music": {
+      "get": {
+        "operationId": "search_music",
+        "summary": "Search stock music",
+        "description": "Search stock music tracks by keyword. Use when you need music candidates; use `search-sfx` for sound effects and `get-audio-detail` with a chosen id and name to fetch playable audio. Inputs: `query` (required string, 1-64 characters, must contain a non-whitespace character and no control characters; encoded automatically) such as `cinematic`; optional `offset` (integer 0-1,000,000, default 0) to advance with the returned `next_offset`; optional `limit` (integer 1-50, default 20) page size. Output: `{ query, offset, limit, next_offset, items: [{ id, name, duration_seconds, bpm, moods, genres, source, thumbnail_url }] }`; `bpm` is a number or null, `moods`/`genres` are string arrays (empty when the provider has none), `thumbnail_url` may be an empty string, `next_offset` is the next page offset or null when the page came back short. Search intentionally omits audio URLs: call `get-audio-detail` with the item `id` and exact `name` to obtain a watermarked preview URL and, when the provider catalog has one, a downloadable MP3. Freshness: publicly cached up to 24 hours. Errors: 422 validation_error, 502 upstream_error (including unavailable credentials), 504 upstream_timeout, 500 internal_error; messages are provider-brand-free and never contain credentials.",
+        "tags": [
+          "stock-sfx-music"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "\\S",
+              "description": "Required search keyword or phrase. 1-64 characters, at least one non-whitespace character, no control characters; values are URL-encoded automatically. Use a concise topic such as `cinematic`, `lofi`, `explosion`, or `whoosh`.",
+              "example": "cinematic"
+            },
+            "required": true,
+            "description": "Required search keyword or phrase. 1-64 characters, at least one non-whitespace character, no control characters; values are URL-encoded automatically. Use a concise topic such as `cinematic`, `lofi`, `explosion`, or `whoosh`.",
+            "name": "query",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1000000,
+              "description": "Optional number of results to skip, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call.",
+              "example": 0
+            },
+            "required": false,
+            "description": "Optional number of results to skip, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call.",
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Optional page size, integer 1-50; defaults to 20.",
+              "example": 20
+            },
+            "required": false,
+            "description": "Optional page size, integer 1-50; defaults to 20.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "query": {
+                          "type": "string"
+                        },
+                        "offset": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        "next_offset": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "duration_seconds": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "bpm": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ],
+                                "minimum": 0
+                              },
+                              "moods": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "genres": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source": {
+                                "type": "string"
+                              },
+                              "thumbnail_url": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "duration_seconds",
+                              "bpm",
+                              "moods",
+                              "genres",
+                              "source",
+                              "thumbnail_url"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "query",
+                        "offset",
+                        "limit",
+                        "next_offset",
+                        "items"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-sfx-music/search-sfx": {
+      "get": {
+        "operationId": "search_sfx",
+        "summary": "Search stock sound effects",
+        "description": "Search stock sound effects by keyword. Use when you need SFX candidates; use `search-music` for music tracks and `get-audio-detail` with a chosen id and name to fetch playable audio. Inputs: `query` (required string, 1-64 characters, must contain a non-whitespace character and no control characters; encoded automatically) such as `explosion` or `whoosh`; optional `offset` (integer 0-1,000,000, default 0) to advance with `next_offset`; optional `limit` (integer 1-50, default 20) page size. Output: `{ query, offset, limit, next_offset, items: [{ id, name, duration_seconds, bpm, moods, genres, source, thumbnail_url }] }`; sound effects usually have `bpm: null` and may have empty `moods`/`genres`, `thumbnail_url` can be empty, `next_offset` is null when the page came back short. Search intentionally omits audio URLs: call `get-audio-detail` with the item `id` and exact `name`. Freshness: publicly cached up to 24 hours. Errors: 422 validation_error, 502 upstream_error (including unavailable credentials), 504 upstream_timeout, 500 internal_error; messages are provider-brand-free.",
+        "tags": [
+          "stock-sfx-music"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "\\S",
+              "description": "Required search keyword or phrase. 1-64 characters, at least one non-whitespace character, no control characters; values are URL-encoded automatically. Use a concise topic such as `cinematic`, `lofi`, `explosion`, or `whoosh`.",
+              "example": "cinematic"
+            },
+            "required": true,
+            "description": "Required search keyword or phrase. 1-64 characters, at least one non-whitespace character, no control characters; values are URL-encoded automatically. Use a concise topic such as `cinematic`, `lofi`, `explosion`, or `whoosh`.",
+            "name": "query",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1000000,
+              "description": "Optional number of results to skip, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call.",
+              "example": 0
+            },
+            "required": false,
+            "description": "Optional number of results to skip, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call.",
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Optional page size, integer 1-50; defaults to 20.",
+              "example": 20
+            },
+            "required": false,
+            "description": "Optional page size, integer 1-50; defaults to 20.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "query": {
+                          "type": "string"
+                        },
+                        "offset": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        "next_offset": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "duration_seconds": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "bpm": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ],
+                                "minimum": 0
+                              },
+                              "moods": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "genres": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source": {
+                                "type": "string"
+                              },
+                              "thumbnail_url": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "duration_seconds",
+                              "bpm",
+                              "moods",
+                              "genres",
+                              "source",
+                              "thumbnail_url"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "query",
+                        "offset",
+                        "limit",
+                        "next_offset",
+                        "items"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-sfx-music/get-audio-detail": {
+      "get": {
+        "operationId": "get_audio_detail",
+        "summary": "Get stock audio detail and media",
+        "description": "Resolve one stock audio item to its playable media. Use after `search-music` or `search-sfx` chose an item; use the search tools to discover items. Inputs: `id` (required string of 1-10 digits, exactly `items[].id` from the same search result) and `name` (required string, 1-200 characters, exactly `items[].name` from that result; the name is re-searched and the id must match, otherwise 404). Output: `{ id, name, duration_seconds, bpm, moods, genres, source, thumbnail_url, preview_url, download_url, download_available }`; `preview_url` is a watermarked preview stream safe for auditioning, `download_url` is a full MP3 only when the provider serves it for this catalog item and `download_available` is true, otherwise `download_url` is null and only the preview is available. Older catalog items resolve a download; some newest items do not, which is reported rather than hidden. Workflow: search -> pick id and name -> get-audio-detail -> play `download_url` or `preview_url`. Freshness: publicly cached up to 24 hours. Errors: 404 not_found for an id missing from the re-search or a stale name, 422 validation_error, 502 upstream_error (including unavailable credentials), 504 upstream_timeout, 500 internal_error; messages are provider-brand-free and never contain credentials.",
+        "tags": [
+          "stock-sfx-music"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,10}$",
+              "description": "Required numeric item id, exactly the `items[].id` value returned by `search-music` or `search-sfx` (1-10 digits).",
+              "example": "171871"
+            },
+            "required": true,
+            "description": "Required numeric item id, exactly the `items[].id` value returned by `search-music` or `search-sfx` (1-10 digits).",
+            "name": "id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "\\S",
+              "description": "Required exact item name, exactly the `items[].name` value returned by the same search result as the id (1-200 characters). The detail lookup re-searches this name and requires the id to match.",
+              "example": "Deep Low Whoosh"
+            },
+            "required": true,
+            "description": "Required exact item name, exactly the `items[].name` value returned by the same search result as the id (1-200 characters). The detail lookup re-searches this name and requires the id to match.",
+            "name": "name",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "duration_seconds": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "bpm": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "moods": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "genres": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "thumbnail_url": {
+                          "type": "string"
+                        },
+                        "preview_url": {
+                          "type": "string"
+                        },
+                        "download_url": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "download_available": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "duration_seconds",
+                        "bpm",
+                        "moods",
+                        "genres",
+                        "source",
+                        "thumbnail_url",
+                        "preview_url",
+                        "download_url",
+                        "download_available"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {},
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "x-mcp": {
+    "endpoint": "/mcp/stock-sfx-music",
+    "protocolVersion": "2026-07-28",
+    "serverInfo": {
+      "name": "stock-sfx-music",
+      "version": "0.1.0"
+    },
+    "auth": "OAuth 2.1 access token with mcp:access scope or API key fallback via Authorization: Bearer <token>.",
+    "tools": [
+      {
+        "name": "search_music",
+        "title": "Search stock music",
+        "description": "Search stock music tracks by keyword. Use when you need music candidates; use `search-sfx` for sound effects and `get-audio-detail` with a chosen id and name to fetch playable audio. Inputs: `query` (required string, 1-64 characters, must contain a non-whitespace character and no control characters; encoded automatically) such as `cinematic`; optional `offset` (integer 0-1,000,000, default 0) to advance with the returned `next_offset`; optional `limit` (integer 1-50, default 20) page size. Output: `{ query, offset, limit, next_offset, items: [{ id, name, duration_seconds, bpm, moods, genres, source, thumbnail_url }] }`; `bpm` is a number or null, `moods`/`genres` are string arrays (empty when the provider has none), `thumbnail_url` may be an empty string, `next_offset` is the next page offset or null when the page came back short. Search intentionally omits audio URLs: call `get-audio-detail` with the item `id` and exact `name` to obtain a watermarked preview URL and, when the provider catalog has one, a downloadable MP3. Freshness: publicly cached up to 24 hours. Errors: 422 validation_error, 502 upstream_error (including unavailable credentials), 504 upstream_timeout, 500 internal_error; messages are provider-brand-free and never contain credentials.",
+        "operationId": "search_music",
+        "method": "GET",
+        "path": "/v1/stock-sfx-music/search-music",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "\\S",
+              "description": "Required search keyword or phrase. 1-64 characters, at least one non-whitespace character, no control characters; values are URL-encoded automatically. Use a concise topic such as `cinematic`, `lofi`, `explosion`, or `whoosh`.",
+              "example": "cinematic"
+            },
+            "offset": {
+              "description": "Optional number of results to skip, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call.",
+              "example": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "limit": {
+              "description": "Optional page size, integer 1-50; defaults to 20.",
+              "example": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "query": "cinematic",
+            "offset": 0,
+            "limit": 20
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "limit": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "next_offset": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "duration_seconds": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "bpm": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "moods": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "genres": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "thumbnail_url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "duration_seconds",
+                  "bpm",
+                  "moods",
+                  "genres",
+                  "source",
+                  "thumbnail_url"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "query",
+            "offset",
+            "limit",
+            "next_offset",
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "search_sfx",
+        "title": "Search stock sound effects",
+        "description": "Search stock sound effects by keyword. Use when you need SFX candidates; use `search-music` for music tracks and `get-audio-detail` with a chosen id and name to fetch playable audio. Inputs: `query` (required string, 1-64 characters, must contain a non-whitespace character and no control characters; encoded automatically) such as `explosion` or `whoosh`; optional `offset` (integer 0-1,000,000, default 0) to advance with `next_offset`; optional `limit` (integer 1-50, default 20) page size. Output: `{ query, offset, limit, next_offset, items: [{ id, name, duration_seconds, bpm, moods, genres, source, thumbnail_url }] }`; sound effects usually have `bpm: null` and may have empty `moods`/`genres`, `thumbnail_url` can be empty, `next_offset` is null when the page came back short. Search intentionally omits audio URLs: call `get-audio-detail` with the item `id` and exact `name`. Freshness: publicly cached up to 24 hours. Errors: 422 validation_error, 502 upstream_error (including unavailable credentials), 504 upstream_timeout, 500 internal_error; messages are provider-brand-free.",
+        "operationId": "search_sfx",
+        "method": "GET",
+        "path": "/v1/stock-sfx-music/search-sfx",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "\\S",
+              "description": "Required search keyword or phrase. 1-64 characters, at least one non-whitespace character, no control characters; values are URL-encoded automatically. Use a concise topic such as `cinematic`, `lofi`, `explosion`, or `whoosh`.",
+              "example": "cinematic"
+            },
+            "offset": {
+              "description": "Optional number of results to skip, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call.",
+              "example": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "limit": {
+              "description": "Optional page size, integer 1-50; defaults to 20.",
+              "example": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "query": "cinematic",
+            "offset": 0,
+            "limit": 20
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "limit": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "next_offset": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "duration_seconds": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "bpm": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "moods": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "genres": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "thumbnail_url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "duration_seconds",
+                  "bpm",
+                  "moods",
+                  "genres",
+                  "source",
+                  "thumbnail_url"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "query",
+            "offset",
+            "limit",
+            "next_offset",
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_audio_detail",
+        "title": "Get stock audio detail and media",
+        "description": "Resolve one stock audio item to its playable media. Use after `search-music` or `search-sfx` chose an item; use the search tools to discover items. Inputs: `id` (required string of 1-10 digits, exactly `items[].id` from the same search result) and `name` (required string, 1-200 characters, exactly `items[].name` from that result; the name is re-searched and the id must match, otherwise 404). Output: `{ id, name, duration_seconds, bpm, moods, genres, source, thumbnail_url, preview_url, download_url, download_available }`; `preview_url` is a watermarked preview stream safe for auditioning, `download_url` is a full MP3 only when the provider serves it for this catalog item and `download_available` is true, otherwise `download_url` is null and only the preview is available. Older catalog items resolve a download; some newest items do not, which is reported rather than hidden. Workflow: search -> pick id and name -> get-audio-detail -> play `download_url` or `preview_url`. Freshness: publicly cached up to 24 hours. Errors: 404 not_found for an id missing from the re-search or a stale name, 422 validation_error, 502 upstream_error (including unavailable credentials), 504 upstream_timeout, 500 internal_error; messages are provider-brand-free and never contain credentials.",
+        "operationId": "get_audio_detail",
+        "method": "GET",
+        "path": "/v1/stock-sfx-music/get-audio-detail",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9]{1,10}$",
+              "description": "Required numeric item id, exactly the `items[].id` value returned by `search-music` or `search-sfx` (1-10 digits).",
+              "example": "171871"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "\\S",
+              "description": "Required exact item name, exactly the `items[].name` value returned by the same search result as the id (1-200 characters). The detail lookup re-searches this name and requires the id to match.",
+              "example": "Deep Low Whoosh"
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "id": "171871",
+            "name": "Deep Low Whoosh"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "duration_seconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "bpm": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "moods": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "genres": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "source": {
+              "type": "string"
+            },
+            "thumbnail_url": {
+              "type": "string"
+            },
+            "preview_url": {
+              "type": "string"
+            },
+            "download_url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "download_available": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "duration_seconds",
+            "bpm",
+            "moods",
+            "genres",
+            "source",
+            "thumbnail_url",
+            "preview_url",
+            "download_url",
+            "download_available"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

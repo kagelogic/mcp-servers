@@ -1,0 +1,1088 @@
+{
+  "openapi": "3.2.1",
+  "info": {
+    "title": "app-reviews API",
+    "version": "0.1.5",
+    "description": "Public Gateway REST API for app-reviews. JSON success responses use { data, meta: { request_id } }; errors use { error: { code, message, request_id, details? } }. Raw streaming responses and MCP JSON-RPC follow their own protocols. MCP 2026-07-28 endpoint: /mcp/app-reviews; MCP tools return the route output schema directly in structuredContent and are listed in x-mcp metadata."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Relative to Gateway origin so Swagger UI Try-it-out targets /v1/<service> same-origin."
+    }
+  ],
+  "tags": [
+    {
+      "name": "app-reviews",
+      "description": "Product Service app-reviews public API routes forwarded by Gateway."
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Gateway API key `sk_<32hex>_<32hex>.<43chars>` sent as `Authorization: Bearer <key>` on `/v1/*`. MCP `/mcp/<slug>` additionally accepts an OAuth 2.1 access JWT."
+      }
+    },
+    "schemas": {
+      "ApiMeta": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "code"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/v1/app-reviews/get_app_store_reviews": {
+      "get": {
+        "operationId": "get_app_store_reviews",
+        "summary": "Get Apple App Store reviews",
+        "description": "Retrieve one page of reviews for an Apple App Store app. Use when you know the numeric Apple app id (or have an App Store URL whose `id<digits>` you can extract). Inputs: `id` (required numeric app id, 1-20 digits), `country` (required two-letter storefront code, for example `id` or `us`), optional `sort` (RECENT | HELPFUL | FAVORABLE | CRITICAL; default RECENT), optional `page` (integer 1-10; default 1; 20 reviews per page). Output: `{ reviews: [{ id, userName, userUrl, version, score, title, text, url, updated }] }`; `reviews` may be empty, `score` is the star rating, and there is no next-token field (increment `page` to continue). Freshness: public cached up to 24 hours. Errors: 404 not_found, 422 validation_error/upstream_rejected, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "tags": [
+          "app-reviews"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$",
+              "description": "Required numeric Apple App Store app id (1-20 digits, digits only). Extract it from an App Store URL such as apps.apple.com/.../id1462715669 or take the number supplied by the user; do not pass the URL or app name.",
+              "example": "1462715669"
+            },
+            "required": true,
+            "description": "Required numeric Apple App Store app id (1-20 digits, digits only). Extract it from an App Store URL such as apps.apple.com/.../id1462715669 or take the number supplied by the user; do not pass the URL or app name.",
+            "name": "id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$",
+              "description": "Required two-letter storefront/country code (A-Za-z), controlling which country's storefront/reviews are queried. For App Store use `id` for Indonesia, `us` for United States; for Play Store `us` is the default.",
+              "example": "id"
+            },
+            "required": true,
+            "description": "Required two-letter storefront/country code (A-Za-z), controlling which country's storefront/reviews are queried. For App Store use `id` for Indonesia, `us` for United States; for Play Store `us` is the default.",
+            "name": "country",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "RECENT",
+                "HELPFUL",
+                "FAVORABLE",
+                "CRITICAL"
+              ],
+              "description": "Optional review sort order: `RECENT` (newest), `HELPFUL` (most helpful), `FAVORABLE` (highest rating), or `CRITICAL` (lowest rating); default `RECENT`.",
+              "example": "CRITICAL"
+            },
+            "required": false,
+            "description": "Optional review sort order: `RECENT` (newest), `HELPFUL` (most helpful), `FAVORABLE` (highest rating), or `CRITICAL` (lowest rating); default `RECENT`.",
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "Optional 1-based page number, integer 1-10; default 1. Each page returns up to 20 reviews (max 200 across pages); increment page to continue (App Store response has no next token).",
+              "example": 1
+            },
+            "required": false,
+            "description": "Optional 1-based page number, integer 1-10; default 1. Each page returns up to 20 reviews (max 200 across pages); increment page to continue (App Store response has no next token).",
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "reviews": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "userName": {
+                                "type": "string"
+                              },
+                              "userUrl": {
+                                "type": "string"
+                              },
+                              "version": {
+                                "type": "string"
+                              },
+                              "score": {
+                                "type": "number"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "updated": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "userName",
+                              "userUrl",
+                              "version",
+                              "score",
+                              "title",
+                              "text",
+                              "url",
+                              "updated"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "reviews"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/app-reviews/get_play_store_reviews": {
+      "get": {
+        "operationId": "get_play_store_reviews",
+        "summary": "Get Google Play reviews",
+        "description": "Retrieve one page of Google Play reviews for an app package. Use when you know the package id (or have a Play URL with `id=<package>`). Inputs: `appId` (required reverse-DNS package id such as `id.bmri.livin`), optional `sort` (NEWEST | RATING | HELPFULNESS; default NEWEST), optional `lang` (for example `id` or `en`; default `en`), optional `country` (two-letter storefront; default `us`), optional `num` (1-150 reviews; default 150), optional `rating` (0-5; 0/omitted = all, 1-5 = exact star filter; default 0), optional `nextPaginationToken` (exact previous response token). Output: `{ reviews: [{ id, userName, userImage, date, score, scoreText, url, title: null, text, replyDate, replyText, version, thumbsUp, criterias: [{ criteria, rating }] }], nextPaginationToken }`; `nextPaginationToken` is null when no more page is available; pass it unchanged as `nextPaginationToken` for the next page. Freshness: public cached up to 24 hours. Errors: 404 not_found, 422 validation_error/upstream_rejected, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "tags": [
+          "app-reviews"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+$",
+              "description": "Required Google Play package/application id (max 200 chars) in reverse-DNS form with at least two dot-separated segments of letters/digits/underscore. Extract from play.google.com/store/apps/details?id=<appId> or accept the package name directly.",
+              "example": "id.bmri.livin"
+            },
+            "required": true,
+            "description": "Required Google Play package/application id (max 200 chars) in reverse-DNS form with at least two dot-separated segments of letters/digits/underscore. Extract from play.google.com/store/apps/details?id=<appId> or accept the package name directly.",
+            "name": "appId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NEWEST",
+                "RATING",
+                "HELPFULNESS"
+              ],
+              "description": "Optional review sort order: `NEWEST` (newest first), `RATING` (highest rating first), or `HELPFULNESS` (most helpful first); default `NEWEST`.",
+              "example": "RATING"
+            },
+            "required": false,
+            "description": "Optional review sort order: `NEWEST` (newest first), `RATING` (highest rating first), or `HELPFULNESS` (most helpful first); default `NEWEST`.",
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2,3}(?:[-_][A-Za-z]{2,4})?$",
+              "description": "Optional review language code (for example `id`, `en`, `en_US`); default `en`.",
+              "example": "id"
+            },
+            "required": false,
+            "description": "Optional review language code (for example `id`, `en`, `en_US`); default `en`.",
+            "name": "lang",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$",
+              "description": "Optional two-letter Play Store country code controlling the storefront; default `us`. For Indonesia use `id`.",
+              "example": "id"
+            },
+            "required": false,
+            "description": "Optional two-letter Play Store country code controlling the storefront; default `us`. For Indonesia use `id`.",
+            "name": "country",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 150,
+              "description": "Optional number of reviews to request per call, integer 1-150; default 150. The service performs one upstream call per request and returns `nextPaginationToken` when more are available.",
+              "example": 10
+            },
+            "required": false,
+            "description": "Optional number of reviews to request per call, integer 1-150; default 150. The service performs one upstream call per request and returns `nextPaginationToken` when more are available.",
+            "name": "num",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 5,
+              "description": "Optional 0-5 rating filter; 0 or omitted means no rating filter, 1-5 returns only reviews with that star score. Default 0.",
+              "example": 1
+            },
+            "required": false,
+            "description": "Optional 0-5 rating filter; 0 or omitted means no rating filter, 1-5 returns only reviews with that star score. Default 0.",
+            "name": "rating",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~=-]{1,4096}$",
+              "description": "Optional opaque next-page token copied exactly from the previous `get_play_store_reviews` response field `nextPaginationToken`. Omit for the first page; pass it to fetch the next page."
+            },
+            "required": false,
+            "description": "Optional opaque next-page token copied exactly from the previous `get_play_store_reviews` response field `nextPaginationToken`. Omit for the first page; pass it to fetch the next page.",
+            "name": "nextPaginationToken",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "reviews": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "userName": {
+                                "type": "string"
+                              },
+                              "userImage": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "score": {
+                                "type": "number"
+                              },
+                              "scoreText": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "null"
+                              },
+                              "text": {
+                                "type": "string"
+                              },
+                              "replyDate": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "replyText": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "version": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "thumbsUp": {
+                                "type": "number"
+                              },
+                              "criterias": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "criteria": {
+                                      "type": "string"
+                                    },
+                                    "rating": {
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "criteria",
+                                    "rating"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "userName",
+                              "userImage",
+                              "date",
+                              "score",
+                              "scoreText",
+                              "url",
+                              "title",
+                              "text",
+                              "replyDate",
+                              "replyText",
+                              "version",
+                              "thumbsUp",
+                              "criterias"
+                            ]
+                          }
+                        },
+                        "nextPaginationToken": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "reviews",
+                        "nextPaginationToken"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {},
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "x-mcp": {
+    "endpoint": "/mcp/app-reviews",
+    "protocolVersion": "2026-07-28",
+    "serverInfo": {
+      "name": "app-reviews",
+      "version": "0.1.5"
+    },
+    "auth": "OAuth 2.1 access token with mcp:access scope or API key fallback via Authorization: Bearer <token>.",
+    "tools": [
+      {
+        "name": "get_app_store_reviews",
+        "title": "Get Apple App Store reviews",
+        "description": "Retrieve a page of reviews for an Apple App Store app id, with optional country storefront, sort order, and page number (1-10, 20 reviews per page).",
+        "operationId": "get_app_store_reviews",
+        "method": "GET",
+        "path": "/v1/app-reviews/get_app_store_reviews",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$",
+              "description": "Required numeric Apple App Store app id (1-20 digits, digits only). Extract it from an App Store URL such as apps.apple.com/.../id1462715669 or take the number supplied by the user; do not pass the URL or app name.",
+              "example": "1462715669"
+            },
+            "country": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$",
+              "description": "Required two-letter storefront/country code (A-Za-z), controlling which country's storefront/reviews are queried. For App Store use `id` for Indonesia, `us` for United States; for Play Store `us` is the default.",
+              "example": "id"
+            },
+            "sort": {
+              "description": "Optional review sort order: `RECENT` (newest), `HELPFUL` (most helpful), `FAVORABLE` (highest rating), or `CRITICAL` (lowest rating); default `RECENT`.",
+              "example": "CRITICAL",
+              "type": "string",
+              "enum": [
+                "RECENT",
+                "HELPFUL",
+                "FAVORABLE",
+                "CRITICAL"
+              ]
+            },
+            "page": {
+              "description": "Optional 1-based page number, integer 1-10; default 1. Each page returns up to 20 reviews (max 200 across pages); increment page to continue (App Store response has no next token).",
+              "example": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "id",
+            "country"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "id": "1462715669",
+            "country": "id",
+            "sort": "CRITICAL",
+            "page": 1
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "reviews": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "userName": {
+                    "type": "string"
+                  },
+                  "userUrl": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "score": {
+                    "type": "number"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "updated": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "userName",
+                  "userUrl",
+                  "version",
+                  "score",
+                  "title",
+                  "text",
+                  "url",
+                  "updated"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "reviews"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_play_store_reviews",
+        "title": "Get Google Play reviews",
+        "description": "Retrieve one page of reviews for a Google Play app package id, with optional sort, language, country, review count (1-150), rating filter (0-5), and next-page token.",
+        "operationId": "get_play_store_reviews",
+        "method": "GET",
+        "path": "/v1/app-reviews/get_play_store_reviews",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "appId": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+$",
+              "description": "Required Google Play package/application id (max 200 chars) in reverse-DNS form with at least two dot-separated segments of letters/digits/underscore. Extract from play.google.com/store/apps/details?id=<appId> or accept the package name directly.",
+              "example": "id.bmri.livin"
+            },
+            "sort": {
+              "description": "Optional review sort order: `NEWEST` (newest first), `RATING` (highest rating first), or `HELPFULNESS` (most helpful first); default `NEWEST`.",
+              "example": "RATING",
+              "type": "string",
+              "enum": [
+                "NEWEST",
+                "RATING",
+                "HELPFULNESS"
+              ]
+            },
+            "lang": {
+              "description": "Optional review language code (for example `id`, `en`, `en_US`); default `en`.",
+              "example": "id",
+              "type": "string",
+              "pattern": "^[A-Za-z]{2,3}(?:[-_][A-Za-z]{2,4})?$"
+            },
+            "country": {
+              "description": "Optional two-letter Play Store country code controlling the storefront; default `us`. For Indonesia use `id`.",
+              "example": "id",
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "num": {
+              "description": "Optional number of reviews to request per call, integer 1-150; default 150. The service performs one upstream call per request and returns `nextPaginationToken` when more are available.",
+              "example": 10,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 150
+            },
+            "rating": {
+              "description": "Optional 0-5 rating filter; 0 or omitted means no rating filter, 1-5 returns only reviews with that star score. Default 0.",
+              "example": 1,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "nextPaginationToken": {
+              "description": "Optional opaque next-page token copied exactly from the previous `get_play_store_reviews` response field `nextPaginationToken`. Omit for the first page; pass it to fetch the next page.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~=-]{1,4096}$"
+            }
+          },
+          "required": [
+            "appId"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "appId": "id.bmri.livin",
+            "sort": "RATING",
+            "lang": "id",
+            "country": "id",
+            "num": 10,
+            "rating": 1
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "reviews": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "userName": {
+                    "type": "string"
+                  },
+                  "userImage": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "score": {
+                    "type": "number"
+                  },
+                  "scoreText": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "null"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "replyDate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "replyText": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thumbsUp": {
+                    "type": "number"
+                  },
+                  "criterias": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "criteria": {
+                          "type": "string"
+                        },
+                        "rating": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "criteria",
+                        "rating"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "userName",
+                  "userImage",
+                  "date",
+                  "score",
+                  "scoreText",
+                  "url",
+                  "title",
+                  "text",
+                  "replyDate",
+                  "replyText",
+                  "version",
+                  "thumbsUp",
+                  "criterias"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "nextPaginationToken": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "reviews",
+            "nextPaginationToken"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

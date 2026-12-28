@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.kagelogic/ice-hockey",
+  "title": "KageLogic Ice Hockey Scores",
+  "description": "Ice hockey scores, fixtures, standings and match stats, live for AI agents.",
+  "version": "1.0.0",
+  "websiteUrl": "https://kagelogic.com/services/ice-hockey",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.kagelogic.com/mcp/ice-hockey",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "KageLogic API key as 'Bearer sk_...'; OAuth 2.1 login also works with this header.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "com.kagelogic": {
+        "docs": "https://kagelogic.com/services/ice-hockey",
+        "pricing": "prepaid credits"
+      }
+    }
+  }
+}

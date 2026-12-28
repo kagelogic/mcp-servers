@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.kagelogic/football",
+  "title": "KageLogic Football Scores",
+  "description": "Football scores, fixtures, standings, squads and head-to-head stats, live for AI agents.",
+  "version": "1.0.0",
+  "websiteUrl": "https://kagelogic.com/services/football",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.kagelogic.com/mcp/football",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "KageLogic API key as 'Bearer sk_...'; OAuth 2.1 login also works with this header.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "com.kagelogic": {
+        "docs": "https://kagelogic.com/services/football",
+        "pricing": "prepaid credits"
+      }
+    }
+  }
+}

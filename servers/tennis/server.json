@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.kagelogic/tennis",
+  "title": "KageLogic Tennis Scores",
+  "description": "Tennis scores, fixtures, standings and match stats, live for AI agents.",
+  "version": "1.0.0",
+  "websiteUrl": "https://kagelogic.com/services/tennis",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.kagelogic.com/mcp/tennis",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "KageLogic API key as 'Bearer sk_...'; OAuth 2.1 login also works with this header.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "com.kagelogic": {
+        "docs": "https://kagelogic.com/services/tennis",
+        "pricing": "prepaid credits"
+      }
+    }
+  }
+}

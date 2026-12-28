@@ -1,0 +1,1977 @@
+{
+  "openapi": "3.2.1",
+  "info": {
+    "title": "stock-svg API",
+    "version": "0.1.1",
+    "description": "Public Gateway REST API for stock-svg. JSON success responses use { data, meta: { request_id } }; errors use { error: { code, message, request_id, details? } }. Raw streaming responses and MCP JSON-RPC follow their own protocols. MCP 2026-07-28 endpoint: /mcp/stock-svg; MCP tools return the route output schema directly in structuredContent and are listed in x-mcp metadata."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Relative to Gateway origin so Swagger UI Try-it-out targets /v1/<service> same-origin."
+    }
+  ],
+  "tags": [
+    {
+      "name": "stock-svg",
+      "description": "Product Service stock-svg public API routes forwarded by Gateway."
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Gateway API key `sk_<32hex>_<32hex>.<43chars>` sent as `Authorization: Bearer <key>` on `/v1/*`. MCP `/mcp/<slug>` additionally accepts an OAuth 2.1 access JWT."
+      }
+    },
+    "schemas": {
+      "ApiMeta": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "code"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/v1/stock-svg/search-icons": {
+      "get": {
+        "operationId": "search_icons",
+        "summary": "Search SVG icons",
+        "description": "Search SVG icon candidates by keyword. Use when you need icon candidates; use `list-collections`/`get-collection` for curated icon sets and `get-icon`/`get-svg` with a chosen result. Inputs: `term` (required string, 1-64 characters, must contain a non-whitespace character and no control characters; encoded automatically) — the search keyword/phrase such as `hotel`; optional `offset` (integer 0-1,000,000, default 0) — how many results to skip, advance with the returned `next_offset`; optional `limit` (integer 1-50, default 50) — page size, the provider hard-caps at 50. Output: `{ term, total, offset, limit, next_offset, icons: [{ id, slug, title }] }`; `total` is the provider's full match count, `icons` may be empty, `next_offset` is the next page offset or null when exhausted. Each numeric `id` and exact `slug` pair is the value required by `get-icon` and `get-svg`. Workflow: search-icons -> choose `{ id, slug }` -> get-icon for tags/license/similar or get-svg for markup. Freshness: publicly cached up to 24 hours. Errors: 422 validation_error for invalid inputs, 404 not_found on unknown detail ids/slugs, 502 upstream_error, 504 upstream_timeout, 500 internal_error; messages are provider-brand-free.",
+        "tags": [
+          "stock-svg"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "\\S",
+              "description": "Required search keyword or phrase. Must be 1-64 characters, contain at least one non-whitespace character, and contain no control characters; values are URL-encoded automatically. Use a concise topic such as `hotel`, `shopping-cart`, or `arrow left`.",
+              "example": "hotel"
+            },
+            "required": true,
+            "description": "Required search keyword or phrase. Must be 1-64 characters, contain at least one non-whitespace character, and contain no control characters; values are URL-encoded automatically. Use a concise topic such as `hotel`, `shopping-cart`, or `arrow left`.",
+            "name": "term",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1000000,
+              "description": "Optional number of results to skip before returning this page, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call; no cursor/token is needed.",
+              "example": 0
+            },
+            "required": false,
+            "description": "Optional number of results to skip before returning this page, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call; no cursor/token is needed.",
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Optional page size for icon results, integer 1-50; defaults to 50. The provider hard-caps any larger value at 50.",
+              "example": 50
+            },
+            "required": false,
+            "description": "Optional page size for icon results, integer 1-50; defaults to 50. The provider hard-caps any larger value at 50.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "term": {
+                          "type": "string"
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "offset": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        "next_offset": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "icons": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "slug": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "slug",
+                              "title"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "term",
+                        "total",
+                        "offset",
+                        "limit",
+                        "next_offset",
+                        "icons"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-svg/list-collections": {
+      "get": {
+        "operationId": "list_collections",
+        "summary": "List SVG icon collections",
+        "description": "List curated SVG icon collections with license and preview metadata. Use when you need themed icon sets; use `search-icons` for keyword search and `get-collection` to read the icons of one collection. Input: optional `offset` (integer 0-1,000,000, default 0) — collections to skip, advance with the returned `next_offset`; the provider returns 12 collections per page and ignores larger page sizes. Output: `{ total, offset, next_offset, collections: [{ id, slug, description, icon_count, license, license_owner, license_link, preview: [{ id, title }] }] }`; `collections` may be empty, string fields may be empty, `icon_count` is the collection size, `next_offset` is null when exhausted. Each collection `slug` is the exact value required by `get-collection`. Workflow: list-collections -> get-collection(slug) -> get-svg for chosen icons. Freshness: publicly cached up to 24 hours. Errors: 422 validation_error, 502 upstream_error, 504 upstream_timeout, 500 internal_error; messages are provider-brand-free.",
+        "tags": [
+          "stock-svg"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1000000,
+              "description": "Optional number of results to skip before returning this page, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call; no cursor/token is needed.",
+              "example": 0
+            },
+            "required": false,
+            "description": "Optional number of results to skip before returning this page, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call; no cursor/token is needed.",
+            "name": "offset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "offset": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "next_offset": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "collections": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "slug": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "icon_count": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "license": {
+                                "type": "string"
+                              },
+                              "license_owner": {
+                                "type": "string"
+                              },
+                              "license_link": {
+                                "type": "string"
+                              },
+                              "preview": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "title": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "title"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "slug",
+                              "description",
+                              "icon_count",
+                              "license",
+                              "license_owner",
+                              "license_link",
+                              "preview"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "total",
+                        "offset",
+                        "next_offset",
+                        "collections"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-svg/get-collection": {
+      "get": {
+        "operationId": "get_collection",
+        "summary": "List icons in a collection",
+        "description": "List the icons inside one curated SVG collection. Use after `list-collections` chose a collection; use `search-icons` for keyword search and `get-icon`/`get-svg` with a chosen id and slug. Inputs: `slug` (required string, 1-64 characters, lowercase letters/digits/hyphens, exactly the collection `slug` returned by `list-collections`); optional `offset` (integer 0-1,000,000, default 0) — icons to skip, advance with `next_offset`; optional `limit` (integer 1-100, default 50) — page size. Output: `{ slug, total, offset, limit, next_offset, icons: [{ id, slug, title }] }`; `icons` may be empty and `next_offset` is null when exhausted. Each numeric `id` and exact `slug` pair is required by `get-icon` and `get-svg`. Freshness: publicly cached up to 24 hours. Errors: 404 not_found for an unknown collection, 422 validation_error, 502 upstream_error, 504 upstream_timeout, 500 internal_error; messages are provider-brand-free.",
+        "tags": [
+          "stock-svg"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "description": "Required collection slug, exactly the `collections[].slug` value returned by `list-collections`. Must be 1-64 lowercase letters/digits with optional hyphens and start with a letter or digit.",
+              "example": "travel-services-line-icons"
+            },
+            "required": true,
+            "description": "Required collection slug, exactly the `collections[].slug` value returned by `list-collections`. Must be 1-64 lowercase letters/digits with optional hyphens and start with a letter or digit.",
+            "name": "slug",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1000000,
+              "description": "Optional number of results to skip before returning this page, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call; no cursor/token is needed.",
+              "example": 0
+            },
+            "required": false,
+            "description": "Optional number of results to skip before returning this page, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call; no cursor/token is needed.",
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Optional page size for collection icon results, integer 1-100; defaults to 50.",
+              "example": 50
+            },
+            "required": false,
+            "description": "Optional page size for collection icon results, integer 1-100; defaults to 50.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "offset": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        "next_offset": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "icons": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "slug": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "slug",
+                              "title"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "slug",
+                        "total",
+                        "offset",
+                        "limit",
+                        "next_offset",
+                        "icons"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-svg/get-icon": {
+      "get": {
+        "operationId": "get_icon",
+        "summary": "Get SVG icon metadata",
+        "description": "Read metadata for one SVG icon: title, collection, tags, license, and similar icons. Use after `search-icons`/`get-collection` chose an id and slug; use `get-svg` when you need the actual markup. Inputs: `id` (required string, 1-10 digits) — exactly `icons[].id` from search-icons/get-collection; `slug` (required string, 1-64 characters, lowercase letters/digits/hyphens) — exactly `icons[].slug` from the same result (a mismatched slug returns 404). Output: `{ id, slug, title, display_title, collection, tags, license, similar: [{ id, title }] }`; `collection`, `license`, and `tags` may be empty; `similar` holds up to 20 related icons usable with `get-svg` after re-querying their slug via search-icons. Freshness: publicly cached up to 24 hours. Errors: 404 not_found for unknown or stale id/slug pairs, 422 validation_error, 502 upstream_error, 504 upstream_timeout, 500 internal_error; messages are provider-brand-free.",
+        "tags": [
+          "stock-svg"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,10}$",
+              "description": "Required numeric icon id, exactly the `icons[].id` value returned by `search-icons` or `get-collection` (1-10 digits).",
+              "example": "544792"
+            },
+            "required": true,
+            "description": "Required numeric icon id, exactly the `icons[].id` value returned by `search-icons` or `get-collection` (1-10 digits).",
+            "name": "id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "description": "Required exact icon slug, exactly the `icons[].slug` value returned by `search-icons` or `get-collection` for the same `id` (1-64 lowercase letters/digits with optional hyphens). A mismatched slug returns 404.",
+              "example": "hotel"
+            },
+            "required": true,
+            "description": "Required exact icon slug, exactly the `icons[].slug` value returned by `search-icons` or `get-collection` for the same `id` (1-64 lowercase letters/digits with optional hyphens). A mismatched slug returns 404.",
+            "name": "slug",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "display_title": {
+                          "type": "string"
+                        },
+                        "collection": {
+                          "type": "string"
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "license": {
+                          "type": "string"
+                        },
+                        "similar": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "title",
+                        "display_title",
+                        "collection",
+                        "tags",
+                        "license",
+                        "similar"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-svg/get-svg": {
+      "get": {
+        "operationId": "get_svg",
+        "summary": "Get sanitized SVG markup",
+        "description": "Return sanitized raw SVG markup for one icon. Use after `search-icons`/`get-collection` chose an id and slug; use `get-icon` when you only need metadata. Inputs: `id` (required string, 1-10 digits) — exactly `icons[].id`; `slug` (required string, 1-64 characters, lowercase letters/digits/hyphens) — exactly `icons[].slug` (a mismatched slug returns 404). Output: `{ id, slug, view_box, bytes, sanitized, svg }`; `svg` is bounded plain SVG text safe to inline (scripts, event handlers, external references, DTDs, and `foreignObject` are stripped), `sanitized` is true when anything was removed, `view_box` may be empty, `bytes` is the sanitized UTF-8 byte length. Workflow: search-icons or get-collection -> get-svg(id, slug). Freshness: publicly cached up to 24 hours. Errors: 404 not_found for unknown or stale id/slug pairs, 422 validation_error, 502 upstream_error (including oversized or non-SVG bodies), 504 upstream_timeout, 500 internal_error; messages are provider-brand-free.",
+        "tags": [
+          "stock-svg"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,10}$",
+              "description": "Required numeric icon id, exactly the `icons[].id` value returned by `search-icons` or `get-collection` (1-10 digits).",
+              "example": "544792"
+            },
+            "required": true,
+            "description": "Required numeric icon id, exactly the `icons[].id` value returned by `search-icons` or `get-collection` (1-10 digits).",
+            "name": "id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "description": "Required exact icon slug, exactly the `icons[].slug` value returned by `search-icons` or `get-collection` for the same `id` (1-64 lowercase letters/digits with optional hyphens). A mismatched slug returns 404.",
+              "example": "hotel"
+            },
+            "required": true,
+            "description": "Required exact icon slug, exactly the `icons[].slug` value returned by `search-icons` or `get-collection` for the same `id` (1-64 lowercase letters/digits with optional hyphens). A mismatched slug returns 404.",
+            "name": "slug",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "view_box": {
+                          "type": "string"
+                        },
+                        "bytes": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "sanitized": {
+                          "type": "boolean"
+                        },
+                        "svg": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "view_box",
+                        "bytes",
+                        "sanitized",
+                        "svg"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {},
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "x-mcp": {
+    "endpoint": "/mcp/stock-svg",
+    "protocolVersion": "2026-07-28",
+    "serverInfo": {
+      "name": "stock-svg",
+      "version": "0.1.1"
+    },
+    "auth": "OAuth 2.1 access token with mcp:access scope or API key fallback via Authorization: Bearer <token>.",
+    "tools": [
+      {
+        "name": "search_icons",
+        "title": "Search SVG icons",
+        "description": "Search SVG icon candidates by keyword. Use when you need icon candidates; use `list-collections`/`get-collection` for curated icon sets and `get-icon`/`get-svg` with a chosen result. Inputs: `term` (required string, 1-64 characters, must contain a non-whitespace character and no control characters; encoded automatically) — the search keyword/phrase such as `hotel`; optional `offset` (integer 0-1,000,000, default 0) — how many results to skip, advance with the returned `next_offset`; optional `limit` (integer 1-50, default 50) — page size, the provider hard-caps at 50. Output: `{ term, total, offset, limit, next_offset, icons: [{ id, slug, title }] }`; `total` is the provider's full match count, `icons` may be empty, `next_offset` is the next page offset or null when exhausted. Each numeric `id` and exact `slug` pair is the value required by `get-icon` and `get-svg`. Workflow: search-icons -> choose `{ id, slug }` -> get-icon for tags/license/similar or get-svg for markup. Freshness: publicly cached up to 24 hours. Errors: 422 validation_error for invalid inputs, 404 not_found on unknown detail ids/slugs, 502 upstream_error, 504 upstream_timeout, 500 internal_error; messages are provider-brand-free.",
+        "operationId": "search_icons",
+        "method": "GET",
+        "path": "/v1/stock-svg/search-icons",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "term": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "\\S",
+              "description": "Required search keyword or phrase. Must be 1-64 characters, contain at least one non-whitespace character, and contain no control characters; values are URL-encoded automatically. Use a concise topic such as `hotel`, `shopping-cart`, or `arrow left`.",
+              "example": "hotel"
+            },
+            "offset": {
+              "description": "Optional number of results to skip before returning this page, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call; no cursor/token is needed.",
+              "example": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "limit": {
+              "description": "Optional page size for icon results, integer 1-50; defaults to 50. The provider hard-caps any larger value at 50.",
+              "example": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          "required": [
+            "term"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "term": "hotel",
+            "offset": 0,
+            "limit": 50
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "term": {
+              "type": "string"
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "limit": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "next_offset": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "icons": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "slug",
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "term",
+            "total",
+            "offset",
+            "limit",
+            "next_offset",
+            "icons"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "list_collections",
+        "title": "List SVG icon collections",
+        "description": "List curated SVG icon collections with license and preview metadata. Use when you need themed icon sets; use `search-icons` for keyword search and `get-collection` to read the icons of one collection. Input: optional `offset` (integer 0-1,000,000, default 0) — collections to skip, advance with the returned `next_offset`; the provider returns 12 collections per page and ignores larger page sizes. Output: `{ total, offset, next_offset, collections: [{ id, slug, description, icon_count, license, license_owner, license_link, preview: [{ id, title }] }] }`; `collections` may be empty, string fields may be empty, `icon_count` is the collection size, `next_offset` is null when exhausted. Each collection `slug` is the exact value required by `get-collection`. Workflow: list-collections -> get-collection(slug) -> get-svg for chosen icons. Freshness: publicly cached up to 24 hours. Errors: 422 validation_error, 502 upstream_error, 504 upstream_timeout, 500 internal_error; messages are provider-brand-free.",
+        "operationId": "list_collections",
+        "method": "GET",
+        "path": "/v1/stock-svg/list-collections",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "offset": {
+              "description": "Optional number of results to skip before returning this page, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call; no cursor/token is needed.",
+              "example": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          "additionalProperties": false,
+          "example": {
+            "offset": 0
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "next_offset": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "collections": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "icon_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "license": {
+                    "type": "string"
+                  },
+                  "license_owner": {
+                    "type": "string"
+                  },
+                  "license_link": {
+                    "type": "string"
+                  },
+                  "preview": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "slug",
+                  "description",
+                  "icon_count",
+                  "license",
+                  "license_owner",
+                  "license_link",
+                  "preview"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "total",
+            "offset",
+            "next_offset",
+            "collections"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_collection",
+        "title": "List icons in a collection",
+        "description": "List the icons inside one curated SVG collection. Use after `list-collections` chose a collection; use `search-icons` for keyword search and `get-icon`/`get-svg` with a chosen id and slug. Inputs: `slug` (required string, 1-64 characters, lowercase letters/digits/hyphens, exactly the collection `slug` returned by `list-collections`); optional `offset` (integer 0-1,000,000, default 0) — icons to skip, advance with `next_offset`; optional `limit` (integer 1-100, default 50) — page size. Output: `{ slug, total, offset, limit, next_offset, icons: [{ id, slug, title }] }`; `icons` may be empty and `next_offset` is null when exhausted. Each numeric `id` and exact `slug` pair is required by `get-icon` and `get-svg`. Freshness: publicly cached up to 24 hours. Errors: 404 not_found for an unknown collection, 422 validation_error, 502 upstream_error, 504 upstream_timeout, 500 internal_error; messages are provider-brand-free.",
+        "operationId": "get_collection",
+        "method": "GET",
+        "path": "/v1/stock-svg/get-collection",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "slug": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "description": "Required collection slug, exactly the `collections[].slug` value returned by `list-collections`. Must be 1-64 lowercase letters/digits with optional hyphens and start with a letter or digit.",
+              "example": "travel-services-line-icons"
+            },
+            "offset": {
+              "description": "Optional number of results to skip before returning this page, integer 0-1,000,000; defaults to 0. Advance with the `next_offset` returned by the previous call; no cursor/token is needed.",
+              "example": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "limit": {
+              "description": "Optional page size for collection icon results, integer 1-100; defaults to 50.",
+              "example": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "slug"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "slug": "travel-services-line-icons",
+            "offset": 0,
+            "limit": 50
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "slug": {
+              "type": "string"
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "limit": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "next_offset": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "icons": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "slug",
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "slug",
+            "total",
+            "offset",
+            "limit",
+            "next_offset",
+            "icons"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_icon",
+        "title": "Get SVG icon metadata",
+        "description": "Read metadata for one SVG icon: title, collection, tags, license, and similar icons. Use after `search-icons`/`get-collection` chose an id and slug; use `get-svg` when you need the actual markup. Inputs: `id` (required string, 1-10 digits) — exactly `icons[].id` from search-icons/get-collection; `slug` (required string, 1-64 characters, lowercase letters/digits/hyphens) — exactly `icons[].slug` from the same result (a mismatched slug returns 404). Output: `{ id, slug, title, display_title, collection, tags, license, similar: [{ id, title }] }`; `collection`, `license`, and `tags` may be empty; `similar` holds up to 20 related icons usable with `get-svg` after re-querying their slug via search-icons. Freshness: publicly cached up to 24 hours. Errors: 404 not_found for unknown or stale id/slug pairs, 422 validation_error, 502 upstream_error, 504 upstream_timeout, 500 internal_error; messages are provider-brand-free.",
+        "operationId": "get_icon",
+        "method": "GET",
+        "path": "/v1/stock-svg/get-icon",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9]{1,10}$",
+              "description": "Required numeric icon id, exactly the `icons[].id` value returned by `search-icons` or `get-collection` (1-10 digits).",
+              "example": "544792"
+            },
+            "slug": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "description": "Required exact icon slug, exactly the `icons[].slug` value returned by `search-icons` or `get-collection` for the same `id` (1-64 lowercase letters/digits with optional hyphens). A mismatched slug returns 404.",
+              "example": "hotel"
+            }
+          },
+          "required": [
+            "id",
+            "slug"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "id": "544792",
+            "slug": "hotel"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "slug": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "display_title": {
+              "type": "string"
+            },
+            "collection": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "license": {
+              "type": "string"
+            },
+            "similar": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "id",
+            "slug",
+            "title",
+            "display_title",
+            "collection",
+            "tags",
+            "license",
+            "similar"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_svg",
+        "title": "Get sanitized SVG markup",
+        "description": "Return sanitized raw SVG markup for one icon. Use after `search-icons`/`get-collection` chose an id and slug; use `get-icon` when you only need metadata. Inputs: `id` (required string, 1-10 digits) — exactly `icons[].id`; `slug` (required string, 1-64 characters, lowercase letters/digits/hyphens) — exactly `icons[].slug` (a mismatched slug returns 404). Output: `{ id, slug, view_box, bytes, sanitized, svg }`; `svg` is bounded plain SVG text safe to inline (scripts, event handlers, external references, DTDs, and `foreignObject` are stripped), `sanitized` is true when anything was removed, `view_box` may be empty, `bytes` is the sanitized UTF-8 byte length. Workflow: search-icons or get-collection -> get-svg(id, slug). Freshness: publicly cached up to 24 hours. Errors: 404 not_found for unknown or stale id/slug pairs, 422 validation_error, 502 upstream_error (including oversized or non-SVG bodies), 504 upstream_timeout, 500 internal_error; messages are provider-brand-free.",
+        "operationId": "get_svg",
+        "method": "GET",
+        "path": "/v1/stock-svg/get-svg",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9]{1,10}$",
+              "description": "Required numeric icon id, exactly the `icons[].id` value returned by `search-icons` or `get-collection` (1-10 digits).",
+              "example": "544792"
+            },
+            "slug": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "description": "Required exact icon slug, exactly the `icons[].slug` value returned by `search-icons` or `get-collection` for the same `id` (1-64 lowercase letters/digits with optional hyphens). A mismatched slug returns 404.",
+              "example": "hotel"
+            }
+          },
+          "required": [
+            "id",
+            "slug"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "id": "544792",
+            "slug": "hotel"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "slug": {
+              "type": "string"
+            },
+            "view_box": {
+              "type": "string"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "sanitized": {
+              "type": "boolean"
+            },
+            "svg": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "slug",
+            "view_box",
+            "bytes",
+            "sanitized",
+            "svg"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

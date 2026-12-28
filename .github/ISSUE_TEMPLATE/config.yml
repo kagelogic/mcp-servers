@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Get an API key
+    url: https://kagelogic.com
+    about: Create an account, verify your email, and get your key.
+  - name: API docs
+    url: https://api.kagelogic.com/api-docs
+    about: Browse the OpenAPI specs for every server.

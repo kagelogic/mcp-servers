@@ -1,0 +1,1213 @@
+{
+  "openapi": "3.2.1",
+  "info": {
+    "title": "text-to-speech API",
+    "version": "0.1.0",
+    "description": "Public Gateway REST API for text-to-speech. JSON success responses use { data, meta: { request_id } }; errors use { error: { code, message, request_id, details? } }. Raw streaming responses and MCP JSON-RPC follow their own protocols. MCP 2026-07-28 endpoint: /mcp/text-to-speech; MCP tools return the route output schema directly in structuredContent and are listed in x-mcp metadata."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Relative to Gateway origin so Swagger UI Try-it-out targets /v1/<service> same-origin."
+    }
+  ],
+  "tags": [
+    {
+      "name": "text-to-speech",
+      "description": "Product Service text-to-speech public API routes forwarded by Gateway."
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Gateway API key `sk_<32hex>_<32hex>.<43chars>` sent as `Authorization: Bearer <key>` on `/v1/*`. MCP `/mcp/<slug>` additionally accepts an OAuth 2.1 access JWT."
+      }
+    },
+    "schemas": {
+      "ApiMeta": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "code"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/v1/text-to-speech/languages": {
+      "get": {
+        "operationId": "list_languages",
+        "summary": "List speech languages",
+        "description": "List every language supported by the voice catalog. Use this first to get a `language_code` for `list_voices`; use `list_voices` for the selectable voices. No inputs. Output: `{ languages: [{ language_code, language, country, country_code, voice_count }] }`; `voice_count` is the number of selectable voices for that language. Freshness: publicly cached up to 24 hours. Errors: 500 internal_error only.",
+        "tags": [
+          "text-to-speech"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "languages": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "language_code": {
+                                "type": "string"
+                              },
+                              "language": {
+                                "type": "string"
+                              },
+                              "country": {
+                                "type": "string"
+                              },
+                              "country_code": {
+                                "type": "string"
+                              },
+                              "voice_count": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              }
+                            },
+                            "required": [
+                              "language_code",
+                              "language",
+                              "country",
+                              "country_code",
+                              "voice_count"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "languages"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/text-to-speech/voices": {
+      "get": {
+        "operationId": "list_voices",
+        "summary": "List voices for a language",
+        "description": "List selectable voices for one language code, optionally filtered by gender. Use `list_languages` first, then pick a `voices[].id` for `generate_speech`. Inputs: `language_code` (required, `xx-YY`/`xxx-YY`, from `list_languages`) and optional `gender` (`male` or `female`). Output: `{ language_code, language, country, country_code, voices: [{ id, name, gender, quality }] }`; `name` is a familiar local given name, `quality` is a brand-free tier label, and `id` is the only value `generate_speech` accepts. Freshness: publicly cached up to 24 hours. Errors: 422 validation_error for an unknown language code or malformed input.",
+        "tags": [
+          "text-to-speech"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}-[A-Z]{2}$",
+              "description": "Required BCP-47-like language code from `list_languages`, formatted `xx-YY` or `xxx-YY` with a 2-3 letter lowercase language and a 2-letter uppercase region, for example `en-US`, `id-ID`, or `fil-PH`.",
+              "example": "en-US"
+            },
+            "required": true,
+            "description": "Required BCP-47-like language code from `list_languages`, formatted `xx-YY` or `xxx-YY` with a 2-3 letter lowercase language and a 2-letter uppercase region, for example `en-US`, `id-ID`, or `fil-PH`.",
+            "name": "language_code",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "male",
+                "female"
+              ],
+              "description": "Optional voice gender filter: exactly `male` or `female`. Omit to list both.",
+              "example": "female"
+            },
+            "required": false,
+            "description": "Optional voice gender filter: exactly `male` or `female`. Omit to list both.",
+            "name": "gender",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "language_code": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "country": {
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "voices": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "gender": {
+                                "type": "string",
+                                "enum": [
+                                  "male",
+                                  "female"
+                                ]
+                              },
+                              "quality": {
+                                "type": "string",
+                                "enum": [
+                                  "hd",
+                                  "natural",
+                                  "enhanced",
+                                  "standard",
+                                  "studio",
+                                  "news",
+                                  "casual",
+                                  "multilingual"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "gender",
+                              "quality"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "language_code",
+                        "language",
+                        "country",
+                        "country_code",
+                        "voices"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/text-to-speech/generate": {
+      "post": {
+        "operationId": "generate_speech",
+        "summary": "Generate an MP3 voiceover",
+        "description": "Generate exactly one MP3 voiceover from one voice and one text block. Use `list_voices` to choose `voice_id`; use this when you need audio, not catalog data. Inputs: `voice_id` (required opaque id from `voices[].id`) and `text` (required, 1-2 500 Unicode code points, trimmed, plain text, no controls except newline/tab). Output: `{ link, duration, size }` where `link` is a public, no-auth download URL that redirects to the MP3, `duration` is seconds, and `size` is bytes. Only one generation happens per request; split longer scripts into multiple calls. Freshness: identical voice+text results reuse a publicly cached provider result for up to 24 hours, and every response carries a fresh 24-hour masked link; call again when a link expires. Errors: 422 validation_error for unknown voice or text limits, 500 internal_error, 502 upstream_error, 504 upstream_timeout.",
+        "tags": [
+          "text-to-speech"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "voice_id": {
+                    "type": "string",
+                    "pattern": "^v1_[0-9a-f]{12}$",
+                    "description": "Required opaque voice id, exactly the `voices[].id` value returned by `list_voices` (format `v1_` plus 12 lowercase hex characters). It is not a provider voice name.",
+                    "example": "v1_ab12cd34ef56"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Required text to speak, trimmed before use, 1-2 500 Unicode code points, with no C0/C1 control characters except newline and tab. Plain text only (no SSML). One request produces exactly one audio file for one voice.",
+                    "example": "Hello from the text to speech service."
+                  }
+                },
+                "required": [
+                  "voice_id",
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "link": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "duration": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "size": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        }
+                      },
+                      "required": [
+                        "link",
+                        "duration",
+                        "size"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/text-to-speech/audio": {
+      "get": {
+        "operationId": "download_audio",
+        "summary": "Redirect a masked audio link",
+        "description": "Internal masked-link redirect route used by the public download URL. Verifies the signed 24-hour token and redirects to the provider MP3; the reserved token `health` returns 204 for monitoring. Not an MCP tool and never cached.",
+        "tags": [
+          "text-to-speech"
+        ],
+        "responses": {
+          "200": {
+            "description": "302 redirect, 204 health sentinel, or a standard error envelope",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {},
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "x-mcp": {
+    "endpoint": "/mcp/text-to-speech",
+    "protocolVersion": "2026-07-28",
+    "serverInfo": {
+      "name": "text-to-speech",
+      "version": "0.1.0"
+    },
+    "auth": "OAuth 2.1 access token with mcp:access scope or API key fallback via Authorization: Bearer <token>.",
+    "tools": [
+      {
+        "name": "list_languages",
+        "title": "List speech languages",
+        "description": "List every supported speech language with its code, native language and country names, and voice count. Use before list_voices.",
+        "operationId": "list_languages",
+        "method": "GET",
+        "path": "/v1/text-to-speech/languages",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "languages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "language_code": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  },
+                  "country_code": {
+                    "type": "string"
+                  },
+                  "voice_count": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "language_code",
+                  "language",
+                  "country",
+                  "country_code",
+                  "voice_count"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "languages"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "list_voices",
+        "title": "List voices for a language",
+        "description": "List native-named voices for one language code, optionally filtered by gender. Use the returned id with generate_speech.",
+        "operationId": "list_voices",
+        "method": "GET",
+        "path": "/v1/text-to-speech/voices",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "language_code": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}-[A-Z]{2}$",
+              "description": "Required BCP-47-like language code from `list_languages`, formatted `xx-YY` or `xxx-YY` with a 2-3 letter lowercase language and a 2-letter uppercase region, for example `en-US`, `id-ID`, or `fil-PH`.",
+              "example": "en-US"
+            },
+            "gender": {
+              "type": "string",
+              "enum": [
+                "male",
+                "female"
+              ],
+              "description": "Optional voice gender filter: exactly `male` or `female`. Omit to list both.",
+              "example": "female"
+            }
+          },
+          "required": [
+            "language_code"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "language_code": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "country": {
+              "type": "string"
+            },
+            "country_code": {
+              "type": "string"
+            },
+            "voices": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "gender": {
+                    "type": "string",
+                    "enum": [
+                      "male",
+                      "female"
+                    ]
+                  },
+                  "quality": {
+                    "type": "string",
+                    "enum": [
+                      "hd",
+                      "natural",
+                      "enhanced",
+                      "standard",
+                      "studio",
+                      "news",
+                      "casual",
+                      "multilingual"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "gender",
+                  "quality"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "language_code",
+            "language",
+            "country",
+            "country_code",
+            "voices"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "generate_speech",
+        "title": "Generate an MP3 voiceover",
+        "description": "Generate one MP3 from one catalog voice id and one text block (max 2500 characters). Returns a masked public link, duration, and size.",
+        "operationId": "generate_speech",
+        "method": "POST",
+        "path": "/v1/text-to-speech/generate",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "voice_id": {
+              "type": "string",
+              "pattern": "^v1_[0-9a-f]{12}$",
+              "description": "Required opaque voice id, exactly the `voices[].id` value returned by `list_voices` (format `v1_` plus 12 lowercase hex characters). It is not a provider voice name.",
+              "example": "v1_ab12cd34ef56"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Required text to speak, trimmed before use, 1-2 500 Unicode code points, with no C0/C1 control characters except newline and tab. Plain text only (no SSML). One request produces exactly one audio file for one voice.",
+              "example": "Hello from the text to speech service."
+            }
+          },
+          "required": [
+            "voice_id",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "link": {
+              "type": "string",
+              "format": "uri"
+            },
+            "duration": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "size": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "link",
+            "duration",
+            "size"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+name: Bug report
+description: A server returned an unexpected result or error.
+title: "[bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include your API key, OAuth token, or full Authorization header. Remove secrets before pasting errors.
+  - type: input
+    id: server
+    attributes:
+      label: MCP server slug
+      description: For example football, ongkir, or text-to-speech.
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Client
+      description: Claude Code, Cursor, VS Code, Cline, OpenClaw, Hermes, and so on.
+    validations:
+      required: true
+  - type: input
+    id: request-id
+    attributes:
+      label: request_id (from the error response)
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and expected result
+      description: What you asked the agent to do, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error output (secrets removed)
+      render: shell
+    validations:
+      required: true

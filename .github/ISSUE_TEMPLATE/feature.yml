@@ -1,0 +1,24 @@
+name: Feature and client request
+description: Ask for a new capability, a new client config, or a new data source.
+title: "[feature] "
+body:
+  - type: input
+    id: client
+    attributes:
+      label: Client (optional)
+      description: If this is a config request, name the client.
+    validations:
+      required: false
+  - type: input
+    id: server
+    attributes:
+      label: Related server slug (optional)
+      validations:
+      required: false
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What you want to do
+      description: Describe the task and why the current tools do not cover it.
+    validations:
+      required: true

@@ -1,0 +1,3177 @@
+{
+  "openapi": "3.2.1",
+  "info": {
+    "title": "travel-places API",
+    "version": "0.1.4",
+    "description": "Public Gateway REST API for travel-places. JSON success responses use { data, meta: { request_id } }; errors use { error: { code, message, request_id, details? } }. Raw streaming responses and MCP JSON-RPC follow their own protocols. MCP 2026-07-28 endpoint: /mcp/travel-places; MCP tools return the route output schema directly in structuredContent and are listed in x-mcp metadata."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Relative to Gateway origin so Swagger UI Try-it-out targets /v1/<service> same-origin."
+    }
+  ],
+  "tags": [
+    {
+      "name": "travel-places",
+      "description": "Product Service travel-places public API routes forwarded by Gateway."
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Gateway API key `sk_<32hex>_<32hex>.<43chars>` sent as `Authorization: Bearer <key>` on `/v1/*`. MCP `/mcp/<slug>` additionally accepts an OAuth 2.1 access JWT."
+      }
+    },
+    "schemas": {
+      "ApiMeta": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "code"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/v1/travel-places/typeahead": {
+      "get": {
+        "operationId": "typeahead",
+        "summary": "Autocomplete places and locations",
+        "description": "Autocomplete locations, hotels, restaurants, and attractions. Use this first to discover ids for other tools. Inputs: `query` (required 2-120 characters, must contain a non-whitespace character), optional `currency` (3-letter ISO code, default USD), optional `lang` (xx_YY locale, default en_US). Output: `{ suggestions: [{ title, subtitle, geo_id, content_id, content_type }] }`; `content_type` is `geo`, `hotel`, `restaurant`, or `attraction`; `geo_id` is used with `search_listings` (for geo suggestions), and `content_id` is used with `get_details`, `get_poi_reviews`, `get_poi_amenities`, `get_poi_full_about`, or `get_media_gallery` (for place suggestions). Workflow: typeahead -> search_listings(geoId) -> choose listing.id -> details/reviews/gallery/amenities/about. Freshness: public cached up to 24 hours. Errors: 422 validation_error, 404 not_found, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "tags": [
+          "travel-places"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 120,
+              "pattern": "\\S",
+              "description": "Required search text 2-120 characters containing at least one non-whitespace character; matches locations, hotels, restaurants, and attractions (for example `bandung`).",
+              "example": "bandung"
+            },
+            "required": true,
+            "description": "Required search text 2-120 characters containing at least one non-whitespace character; matches locations, hotels, restaurants, and attractions (for example `bandung`).",
+            "name": "query",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "default": "USD",
+              "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+              "example": "USD"
+            },
+            "required": false,
+            "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$",
+              "default": "en_US",
+              "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+              "example": "en_US"
+            },
+            "required": false,
+            "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+            "name": "lang",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "suggestions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "subtitle": {
+                                "type": "string"
+                              },
+                              "geo_id": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "content_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "content_type": {
+                                "type": "string",
+                                "enum": [
+                                  "geo",
+                                  "hotel",
+                                  "restaurant",
+                                  "attraction"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "subtitle",
+                              "geo_id",
+                              "content_id",
+                              "content_type"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "suggestions"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/travel-places/search_listings": {
+      "get": {
+        "operationId": "search_listings",
+        "summary": "Search places in a location",
+        "description": "Search hotels, restaurants, or attractions inside a geographic location. Use `typeahead` first to get a `geo_id` (content_type `geo`). Inputs: `geoId` (required positive integer 1-2147483647 from suggestions[].geo_id), `contentType` (required hotel | restaurant | attraction), optional `pageToken` (previous response `next_token`), optional `currency` (default USD), optional `lang` (default en_US). Output: `{ listings: [{ id, content_type, title, rating, review_count, price, provider, primary_info, secondary_info, badge, photos }], next_token }`; `photos` contains safe HTTPS URLs (up to 3), `next_token` is null when there are no more pages, and each `id` is the content id for detail tools. Workflow: typeahead -> search_listings -> get_details/get_media_gallery/get_poi_reviews/get_poi_amenities/get_poi_full_about. Freshness: public cached up to 24 hours. Errors: 422 validation_error, 404 not_found, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "tags": [
+          "travel-places"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 2147483647,
+              "description": "Required positive geographic id (1-2147483647) from a `typeahead` suggestion where content_type is `geo` (`suggestions[].geo_id`). Use this geo id (not content_id) to search listings inside that location.",
+              "example": 297704
+            },
+            "required": true,
+            "description": "Required positive geographic id (1-2147483647) from a `typeahead` suggestion where content_type is `geo` (`suggestions[].geo_id`). Use this geo id (not content_id) to search listings inside that location.",
+            "name": "geoId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "restaurant",
+                "attraction"
+              ],
+              "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+              "example": "hotel"
+            },
+            "required": true,
+            "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+            "name": "contentType",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{1,4096}$",
+              "description": "Optional opaque next-page token from the previous response's `next_token` (search_listings or get_poi_reviews). Omit for the first page; pass the exact token to fetch the next page."
+            },
+            "required": false,
+            "description": "Optional opaque next-page token from the previous response's `next_token` (search_listings or get_poi_reviews). Omit for the first page; pass the exact token to fetch the next page.",
+            "name": "pageToken",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "default": "USD",
+              "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+              "example": "USD"
+            },
+            "required": false,
+            "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$",
+              "default": "en_US",
+              "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+              "example": "en_US"
+            },
+            "required": false,
+            "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+            "name": "lang",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "listings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "content_type": {
+                                "type": "string",
+                                "enum": [
+                                  "hotel",
+                                  "restaurant",
+                                  "attraction"
+                                ],
+                                "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+                                "example": "hotel"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "rating": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "review_count": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "price": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "provider": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "primary_info": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "secondary_info": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "badge": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "photos": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "content_type",
+                              "title",
+                              "rating",
+                              "review_count",
+                              "price",
+                              "provider",
+                              "primary_info",
+                              "secondary_info",
+                              "badge",
+                              "photos"
+                            ]
+                          }
+                        },
+                        "next_token": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "listings",
+                        "next_token"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/travel-places/get_details": {
+      "get": {
+        "operationId": "get_details",
+        "summary": "Get place details",
+        "description": "Retrieve curated details for a hotel, restaurant, or attraction. Use a content id from `typeahead` (content_id) or `search_listings` (listings[].id). Inputs: `contentId` (required place content id, 1-64 letters/digits/underscore/hyphen), `contentType` (required hotel | restaurant | attraction matching the place), optional `currency` (default USD), optional `lang` (default en_US). Output: `{ id, content_type, name, rating, review_count, ranking, price, about, tags, address, website, phone, hours: { status, today[] } | null, getting_there[], photo_count, photos[], awards[], details: Record<string, string[]> }`; `website`/`phone` are nullable, `photos` are safe HTTPS URLs, and `details` groups labelled lists. Workflow: typeahead/search_listings -> get_details; use get_media_gallery/get_poi_reviews for more content. Freshness: public cached up to 24 hours. Errors: 422 validation_error/upstream_rejected, 404 not_found, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "tags": [
+          "travel-places"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "description": "Required place content id (1-64 letters/digits/underscore/hyphen). Obtain from `typeahead` suggestions[].content_id or `search_listings` listings[].id; pass unchanged to get_details/get_poi_reviews/get_poi_amenities/get_poi_full_about/get_media_gallery.",
+              "example": "21261955"
+            },
+            "required": true,
+            "description": "Required place content id (1-64 letters/digits/underscore/hyphen). Obtain from `typeahead` suggestions[].content_id or `search_listings` listings[].id; pass unchanged to get_details/get_poi_reviews/get_poi_amenities/get_poi_full_about/get_media_gallery.",
+            "name": "contentId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "restaurant",
+                "attraction"
+              ],
+              "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+              "example": "hotel"
+            },
+            "required": true,
+            "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+            "name": "contentType",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "default": "USD",
+              "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+              "example": "USD"
+            },
+            "required": false,
+            "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$",
+              "default": "en_US",
+              "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+              "example": "en_US"
+            },
+            "required": false,
+            "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+            "name": "lang",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "content_type": {
+                          "type": "string",
+                          "enum": [
+                            "hotel",
+                            "restaurant",
+                            "attraction"
+                          ],
+                          "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+                          "example": "hotel"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "rating": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "review_count": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "ranking": {
+                          "type": "string"
+                        },
+                        "price": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "about": {
+                          "type": "string"
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "address": {
+                          "type": "string"
+                        },
+                        "website": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "phone": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "hours": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "status": {
+                              "type": "string"
+                            },
+                            "today": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "today"
+                          ]
+                        },
+                        "getting_there": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "photo_count": {
+                          "type": "number"
+                        },
+                        "photos": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "awards": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "content_type",
+                        "name",
+                        "rating",
+                        "review_count",
+                        "ranking",
+                        "price",
+                        "about",
+                        "tags",
+                        "address",
+                        "website",
+                        "phone",
+                        "hours",
+                        "getting_there",
+                        "photo_count",
+                        "photos",
+                        "awards",
+                        "details"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/travel-places/get_media_gallery": {
+      "get": {
+        "operationId": "get_media_gallery",
+        "summary": "Get place media gallery",
+        "description": "Retrieve a page of photos for a place. Use after obtaining a place id from `typeahead` (content_id) or `search_listings` listings[].id. Inputs: `locationIdStr` (required place id, 1-64 letters/digits/hyphen), `galleryConfig` (required enum: `mvqa` hotel, `rr` restaurant, `ar` attraction), optional `offset` (integer 0-10000, default 0; pass previous `next_offset` when non-null), optional `currency` (default USD), optional `lang` (default en_US). Output: `{ media: [{ id, caption, published_at, attribution, url }], next_offset }`; `url` is a safe HTTPS media URL, `next_offset` is null when there are no more pages, otherwise pass it as `offset`. Freshness: public cached up to 24 hours. Errors: 422 validation_error, 404 not_found, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "tags": [
+          "travel-places"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,64}$",
+              "description": "Required place/location id string (1-64 letters/digits/hyphen) from `typeahead` content_id, `search_listings` listings[].id, or `get_details` id. Use the same place id whose gallery you want.",
+              "example": "21261955"
+            },
+            "required": true,
+            "description": "Required place/location id string (1-64 letters/digits/hyphen) from `typeahead` content_id, `search_listings` listings[].id, or `get_details` id. Use the same place id whose gallery you want.",
+            "name": "locationIdStr",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mvqa",
+                "rr",
+                "ar"
+              ],
+              "description": "Required gallery configuration matching the place type: `mvqa` for hotel, `rr` for restaurant, `ar` for attraction. Using the wrong value can return empty or invalid media."
+            },
+            "required": true,
+            "description": "Required gallery configuration matching the place type: `mvqa` for hotel, `rr` for restaurant, `ar` for attraction. Using the wrong value can return empty or invalid media.",
+            "name": "galleryConfig",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 10000,
+              "default": 0,
+              "description": "Optional pagination offset integer 0-10000; defaults to 0 for the first page. Pass the previous response's `next_offset` (when not null) to fetch the next page.",
+              "example": 0
+            },
+            "required": false,
+            "description": "Optional pagination offset integer 0-10000; defaults to 0 for the first page. Pass the previous response's `next_offset` (when not null) to fetch the next page.",
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "default": "USD",
+              "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+              "example": "USD"
+            },
+            "required": false,
+            "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$",
+              "default": "en_US",
+              "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+              "example": "en_US"
+            },
+            "required": false,
+            "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+            "name": "lang",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "media": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "caption": {
+                                "type": "string"
+                              },
+                              "published_at": {
+                                "type": "string"
+                              },
+                              "attribution": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "caption",
+                              "published_at",
+                              "attribution",
+                              "url"
+                            ]
+                          }
+                        },
+                        "next_offset": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "media",
+                        "next_offset"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/travel-places/get_poi_reviews": {
+      "get": {
+        "operationId": "get_poi_reviews",
+        "summary": "Get place reviews",
+        "description": "Retrieve a page of traveler reviews for a place. Use a place content id from `typeahead` (content_id) or `search_listings` listings[].id. Inputs: `detailId` (required place content id, 1-64 letters/digits/underscore/hyphen), `contentType` (required hotel | restaurant | attraction matching the place), optional `pageToken` (previous response `next_token`), optional `currency` (default USD), optional `lang` (default en_US). Output: `{ reviews: [{ id, title, text, rating, author, published_at, helpful_votes, trip_type, photos, owner_response: { text, published_at, author } | null }], next_token }`; `next_token` is null when there are no more pages. Freshness: public cached up to 24 hours. Errors: 422 validation_error/upstream_rejected, 404 not_found, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "tags": [
+          "travel-places"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "description": "Required place content id (1-64 letters/digits/underscore/hyphen). Obtain from `typeahead` suggestions[].content_id or `search_listings` listings[].id; pass unchanged to get_details/get_poi_reviews/get_poi_amenities/get_poi_full_about/get_media_gallery.",
+              "example": "21261955"
+            },
+            "required": true,
+            "description": "Required place content id (1-64 letters/digits/underscore/hyphen). Obtain from `typeahead` suggestions[].content_id or `search_listings` listings[].id; pass unchanged to get_details/get_poi_reviews/get_poi_amenities/get_poi_full_about/get_media_gallery.",
+            "name": "detailId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "restaurant",
+                "attraction"
+              ],
+              "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+              "example": "hotel"
+            },
+            "required": true,
+            "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+            "name": "contentType",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{1,4096}$",
+              "description": "Optional opaque next-page token from the previous response's `next_token` (search_listings or get_poi_reviews). Omit for the first page; pass the exact token to fetch the next page."
+            },
+            "required": false,
+            "description": "Optional opaque next-page token from the previous response's `next_token` (search_listings or get_poi_reviews). Omit for the first page; pass the exact token to fetch the next page.",
+            "name": "pageToken",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "default": "USD",
+              "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+              "example": "USD"
+            },
+            "required": false,
+            "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$",
+              "default": "en_US",
+              "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+              "example": "en_US"
+            },
+            "required": false,
+            "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+            "name": "lang",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "reviews": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string"
+                              },
+                              "rating": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "author": {
+                                "type": "string"
+                              },
+                              "published_at": {
+                                "type": "string"
+                              },
+                              "helpful_votes": {
+                                "type": "number"
+                              },
+                              "trip_type": {
+                                "type": "string"
+                              },
+                              "photos": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "owner_response": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "text": {
+                                    "type": "string"
+                                  },
+                                  "published_at": {
+                                    "type": "string"
+                                  },
+                                  "author": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "text",
+                                  "published_at",
+                                  "author"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title",
+                              "text",
+                              "rating",
+                              "author",
+                              "published_at",
+                              "helpful_votes",
+                              "trip_type",
+                              "photos",
+                              "owner_response"
+                            ]
+                          }
+                        },
+                        "next_token": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "reviews",
+                        "next_token"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/travel-places/get_poi_amenities": {
+      "get": {
+        "operationId": "get_poi_amenities",
+        "summary": "Get place amenities",
+        "description": "Retrieve grouped amenities for a hotel place. Use a content id from `typeahead` or `search_listings`. Inputs: `contentId` (required place content id, 1-64 letters/digits/underscore/hyphen), `contentType` (required hotel | restaurant | attraction; hotel is the supported type), optional `currency` (default USD), optional `lang` (default en_US). Output: `{ categories: [{ title, items: string[] }] }`; unsupported place types or missing amenities return an empty `categories` list. Freshness: public cached up to 24 hours. Errors: 422 validation_error, 404 not_found, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "tags": [
+          "travel-places"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "description": "Required place content id (1-64 letters/digits/underscore/hyphen). Obtain from `typeahead` suggestions[].content_id or `search_listings` listings[].id; pass unchanged to get_details/get_poi_reviews/get_poi_amenities/get_poi_full_about/get_media_gallery.",
+              "example": "21261955"
+            },
+            "required": true,
+            "description": "Required place content id (1-64 letters/digits/underscore/hyphen). Obtain from `typeahead` suggestions[].content_id or `search_listings` listings[].id; pass unchanged to get_details/get_poi_reviews/get_poi_amenities/get_poi_full_about/get_media_gallery.",
+            "name": "contentId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "restaurant",
+                "attraction"
+              ],
+              "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+              "example": "hotel"
+            },
+            "required": true,
+            "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+            "name": "contentType",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "default": "USD",
+              "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+              "example": "USD"
+            },
+            "required": false,
+            "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$",
+              "default": "en_US",
+              "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+              "example": "en_US"
+            },
+            "required": false,
+            "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+            "name": "lang",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "categories": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "items": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "items"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "categories"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/travel-places/get_poi_full_about": {
+      "get": {
+        "operationId": "get_poi_full_about",
+        "summary": "Get place full about",
+        "description": "Retrieve full about text and grouped detail lists for a place. Use a content id from `typeahead` or `search_listings`. Inputs: `contentId` (required place content id, 1-64 letters/digits/underscore/hyphen), `contentType` (required hotel | restaurant | attraction matching the place), optional `currency` (default USD), optional `lang` (default en_US). Output: `{ about: string, details: Record<string, string[]> }`; places without full-about content return an empty `about` and/or empty `details` record. Freshness: public cached up to 24 hours. Errors: 422 validation_error, 404 not_found, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "tags": [
+          "travel-places"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "description": "Required place content id (1-64 letters/digits/underscore/hyphen). Obtain from `typeahead` suggestions[].content_id or `search_listings` listings[].id; pass unchanged to get_details/get_poi_reviews/get_poi_amenities/get_poi_full_about/get_media_gallery.",
+              "example": "21261955"
+            },
+            "required": true,
+            "description": "Required place content id (1-64 letters/digits/underscore/hyphen). Obtain from `typeahead` suggestions[].content_id or `search_listings` listings[].id; pass unchanged to get_details/get_poi_reviews/get_poi_amenities/get_poi_full_about/get_media_gallery.",
+            "name": "contentId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "restaurant",
+                "attraction"
+              ],
+              "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+              "example": "hotel"
+            },
+            "required": true,
+            "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+            "name": "contentType",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "default": "USD",
+              "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+              "example": "USD"
+            },
+            "required": false,
+            "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$",
+              "default": "en_US",
+              "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+              "example": "en_US"
+            },
+            "required": false,
+            "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+            "name": "lang",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "about": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "about",
+                        "details"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {},
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "x-mcp": {
+    "endpoint": "/mcp/travel-places",
+    "protocolVersion": "2026-07-28",
+    "serverInfo": {
+      "name": "travel-places",
+      "version": "0.1.4"
+    },
+    "auth": "OAuth 2.1 access token with mcp:access scope or API key fallback via Authorization: Bearer <token>.",
+    "tools": [
+      {
+        "name": "typeahead",
+        "title": "Autocomplete places and locations",
+        "description": "Autocomplete locations, hotels, restaurants, and attractions. Use this first to discover ids for other tools. Inputs: `query` (required 2-120 characters, must contain a non-whitespace character), optional `currency` (3-letter ISO code, default USD), optional `lang` (xx_YY locale, default en_US). Output: `{ suggestions: [{ title, subtitle, geo_id, content_id, content_type }] }`; `content_type` is `geo`, `hotel`, `restaurant`, or `attraction`; `geo_id` is used with `search_listings` (for geo suggestions), and `content_id` is used with `get_details`, `get_poi_reviews`, `get_poi_amenities`, `get_poi_full_about`, or `get_media_gallery` (for place suggestions). Workflow: typeahead -> search_listings(geoId) -> choose listing.id -> details/reviews/gallery/amenities/about. Freshness: public cached up to 24 hours. Errors: 422 validation_error, 404 not_found, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "operationId": "typeahead",
+        "method": "GET",
+        "path": "/v1/travel-places/typeahead",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 120,
+              "pattern": "\\S",
+              "description": "Required search text 2-120 characters containing at least one non-whitespace character; matches locations, hotels, restaurants, and attractions (for example `bandung`).",
+              "example": "bandung"
+            },
+            "currency": {
+              "default": "USD",
+              "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+              "example": "USD",
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "lang": {
+              "default": "en_US",
+              "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+              "example": "en_US",
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$"
+            }
+          },
+          "required": [
+            "query",
+            "currency",
+            "lang"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "query": "bandung",
+            "currency": "USD",
+            "lang": "en_US"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "suggestions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "subtitle": {
+                    "type": "string"
+                  },
+                  "geo_id": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "content_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "content_type": {
+                    "type": "string",
+                    "enum": [
+                      "geo",
+                      "hotel",
+                      "restaurant",
+                      "attraction"
+                    ]
+                  }
+                },
+                "required": [
+                  "title",
+                  "subtitle",
+                  "geo_id",
+                  "content_id",
+                  "content_type"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "suggestions"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "search_listings",
+        "title": "Search places in a location",
+        "description": "Search hotels, restaurants, or attractions inside a geographic location. Use `typeahead` first to get a `geo_id` (content_type `geo`). Inputs: `geoId` (required positive integer 1-2147483647 from suggestions[].geo_id), `contentType` (required hotel | restaurant | attraction), optional `pageToken` (previous response `next_token`), optional `currency` (default USD), optional `lang` (default en_US). Output: `{ listings: [{ id, content_type, title, rating, review_count, price, provider, primary_info, secondary_info, badge, photos }], next_token }`; `photos` contains safe HTTPS URLs (up to 3), `next_token` is null when there are no more pages, and each `id` is the content id for detail tools. Workflow: typeahead -> search_listings -> get_details/get_media_gallery/get_poi_reviews/get_poi_amenities/get_poi_full_about. Freshness: public cached up to 24 hours. Errors: 422 validation_error, 404 not_found, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "operationId": "search_listings",
+        "method": "GET",
+        "path": "/v1/travel-places/search_listings",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "geoId": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 2147483647,
+              "description": "Required positive geographic id (1-2147483647) from a `typeahead` suggestion where content_type is `geo` (`suggestions[].geo_id`). Use this geo id (not content_id) to search listings inside that location.",
+              "example": 297704
+            },
+            "contentType": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "restaurant",
+                "attraction"
+              ],
+              "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+              "example": "hotel"
+            },
+            "pageToken": {
+              "description": "Optional opaque next-page token from the previous response's `next_token` (search_listings or get_poi_reviews). Omit for the first page; pass the exact token to fetch the next page.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{1,4096}$"
+            },
+            "currency": {
+              "default": "USD",
+              "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+              "example": "USD",
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "lang": {
+              "default": "en_US",
+              "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+              "example": "en_US",
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$"
+            }
+          },
+          "required": [
+            "geoId",
+            "contentType",
+            "currency",
+            "lang"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "geoId": 297704,
+            "contentType": "hotel",
+            "currency": "USD",
+            "lang": "en_US"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "listings": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "content_type": {
+                    "type": "string",
+                    "enum": [
+                      "hotel",
+                      "restaurant",
+                      "attraction"
+                    ],
+                    "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+                    "example": "hotel"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "rating": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "review_count": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "price": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "provider": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "primary_info": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "secondary_info": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "badge": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "photos": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "content_type",
+                  "title",
+                  "rating",
+                  "review_count",
+                  "price",
+                  "provider",
+                  "primary_info",
+                  "secondary_info",
+                  "badge",
+                  "photos"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "next_token": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "listings",
+            "next_token"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_details",
+        "title": "Get place details",
+        "description": "Retrieve curated details for a hotel, restaurant, or attraction. Use a content id from `typeahead` (content_id) or `search_listings` (listings[].id). Inputs: `contentId` (required place content id, 1-64 letters/digits/underscore/hyphen), `contentType` (required hotel | restaurant | attraction matching the place), optional `currency` (default USD), optional `lang` (default en_US). Output: `{ id, content_type, name, rating, review_count, ranking, price, about, tags, address, website, phone, hours: { status, today[] } | null, getting_there[], photo_count, photos[], awards[], details: Record<string, string[]> }`; `website`/`phone` are nullable, `photos` are safe HTTPS URLs, and `details` groups labelled lists. Workflow: typeahead/search_listings -> get_details; use get_media_gallery/get_poi_reviews for more content. Freshness: public cached up to 24 hours. Errors: 422 validation_error/upstream_rejected, 404 not_found, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "operationId": "get_details",
+        "method": "GET",
+        "path": "/v1/travel-places/get_details",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "contentId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "description": "Required place content id (1-64 letters/digits/underscore/hyphen). Obtain from `typeahead` suggestions[].content_id or `search_listings` listings[].id; pass unchanged to get_details/get_poi_reviews/get_poi_amenities/get_poi_full_about/get_media_gallery.",
+              "example": "21261955"
+            },
+            "contentType": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "restaurant",
+                "attraction"
+              ],
+              "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+              "example": "hotel"
+            },
+            "currency": {
+              "default": "USD",
+              "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+              "example": "USD",
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "lang": {
+              "default": "en_US",
+              "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+              "example": "en_US",
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$"
+            }
+          },
+          "required": [
+            "contentId",
+            "contentType",
+            "currency",
+            "lang"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "contentId": "21261955",
+            "contentType": "hotel",
+            "currency": "USD",
+            "lang": "en_US"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "content_type": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "restaurant",
+                "attraction"
+              ],
+              "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+              "example": "hotel"
+            },
+            "name": {
+              "type": "string"
+            },
+            "rating": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "review_count": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "ranking": {
+              "type": "string"
+            },
+            "price": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "about": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "address": {
+              "type": "string"
+            },
+            "website": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "phone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "hours": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "today": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "today"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "getting_there": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "photo_count": {
+              "type": "number"
+            },
+            "photos": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "awards": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "details": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": [
+            "id",
+            "content_type",
+            "name",
+            "rating",
+            "review_count",
+            "ranking",
+            "price",
+            "about",
+            "tags",
+            "address",
+            "website",
+            "phone",
+            "hours",
+            "getting_there",
+            "photo_count",
+            "photos",
+            "awards",
+            "details"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_media_gallery",
+        "title": "Get place media gallery",
+        "description": "Retrieve a page of photos for a place. Use after obtaining a place id from `typeahead` (content_id) or `search_listings` listings[].id. Inputs: `locationIdStr` (required place id, 1-64 letters/digits/hyphen), `galleryConfig` (required enum: `mvqa` hotel, `rr` restaurant, `ar` attraction), optional `offset` (integer 0-10000, default 0; pass previous `next_offset` when non-null), optional `currency` (default USD), optional `lang` (default en_US). Output: `{ media: [{ id, caption, published_at, attribution, url }], next_offset }`; `url` is a safe HTTPS media URL, `next_offset` is null when there are no more pages, otherwise pass it as `offset`. Freshness: public cached up to 24 hours. Errors: 422 validation_error, 404 not_found, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "operationId": "get_media_gallery",
+        "method": "GET",
+        "path": "/v1/travel-places/get_media_gallery",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "locationIdStr": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,64}$",
+              "description": "Required place/location id string (1-64 letters/digits/hyphen) from `typeahead` content_id, `search_listings` listings[].id, or `get_details` id. Use the same place id whose gallery you want.",
+              "example": "21261955"
+            },
+            "galleryConfig": {
+              "type": "string",
+              "enum": [
+                "mvqa",
+                "rr",
+                "ar"
+              ],
+              "description": "Required gallery configuration matching the place type: `mvqa` for hotel, `rr` for restaurant, `ar` for attraction. Using the wrong value can return empty or invalid media."
+            },
+            "offset": {
+              "default": 0,
+              "description": "Optional pagination offset integer 0-10000; defaults to 0 for the first page. Pass the previous response's `next_offset` (when not null) to fetch the next page.",
+              "example": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "currency": {
+              "default": "USD",
+              "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+              "example": "USD",
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "lang": {
+              "default": "en_US",
+              "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+              "example": "en_US",
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$"
+            }
+          },
+          "required": [
+            "locationIdStr",
+            "galleryConfig",
+            "offset",
+            "currency",
+            "lang"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "locationIdStr": "21261955",
+            "galleryConfig": "mvqa",
+            "offset": 0,
+            "currency": "USD",
+            "lang": "en_US"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "media": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "caption": {
+                    "type": "string"
+                  },
+                  "published_at": {
+                    "type": "string"
+                  },
+                  "attribution": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "caption",
+                  "published_at",
+                  "attribution",
+                  "url"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "next_offset": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "media",
+            "next_offset"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_poi_reviews",
+        "title": "Get place reviews",
+        "description": "Retrieve a page of traveler reviews for a place. Use a place content id from `typeahead` (content_id) or `search_listings` listings[].id. Inputs: `detailId` (required place content id, 1-64 letters/digits/underscore/hyphen), `contentType` (required hotel | restaurant | attraction matching the place), optional `pageToken` (previous response `next_token`), optional `currency` (default USD), optional `lang` (default en_US). Output: `{ reviews: [{ id, title, text, rating, author, published_at, helpful_votes, trip_type, photos, owner_response: { text, published_at, author } | null }], next_token }`; `next_token` is null when there are no more pages. Freshness: public cached up to 24 hours. Errors: 422 validation_error/upstream_rejected, 404 not_found, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "operationId": "get_poi_reviews",
+        "method": "GET",
+        "path": "/v1/travel-places/get_poi_reviews",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "detailId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "description": "Required place content id (1-64 letters/digits/underscore/hyphen). Obtain from `typeahead` suggestions[].content_id or `search_listings` listings[].id; pass unchanged to get_details/get_poi_reviews/get_poi_amenities/get_poi_full_about/get_media_gallery.",
+              "example": "21261955"
+            },
+            "contentType": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "restaurant",
+                "attraction"
+              ],
+              "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+              "example": "hotel"
+            },
+            "pageToken": {
+              "description": "Optional opaque next-page token from the previous response's `next_token` (search_listings or get_poi_reviews). Omit for the first page; pass the exact token to fetch the next page.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{1,4096}$"
+            },
+            "currency": {
+              "default": "USD",
+              "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+              "example": "USD",
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "lang": {
+              "default": "en_US",
+              "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+              "example": "en_US",
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$"
+            }
+          },
+          "required": [
+            "detailId",
+            "contentType",
+            "currency",
+            "lang"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "detailId": "21261955",
+            "contentType": "hotel",
+            "currency": "USD",
+            "lang": "en_US"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "reviews": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "rating": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "author": {
+                    "type": "string"
+                  },
+                  "published_at": {
+                    "type": "string"
+                  },
+                  "helpful_votes": {
+                    "type": "number"
+                  },
+                  "trip_type": {
+                    "type": "string"
+                  },
+                  "photos": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "owner_response": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string"
+                          },
+                          "published_at": {
+                            "type": "string"
+                          },
+                          "author": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "text",
+                          "published_at",
+                          "author"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "text",
+                  "rating",
+                  "author",
+                  "published_at",
+                  "helpful_votes",
+                  "trip_type",
+                  "photos",
+                  "owner_response"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "next_token": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "reviews",
+            "next_token"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_poi_amenities",
+        "title": "Get place amenities",
+        "description": "Retrieve grouped amenities for a hotel place. Use a content id from `typeahead` or `search_listings`. Inputs: `contentId` (required place content id, 1-64 letters/digits/underscore/hyphen), `contentType` (required hotel | restaurant | attraction; hotel is the supported type), optional `currency` (default USD), optional `lang` (default en_US). Output: `{ categories: [{ title, items: string[] }] }`; unsupported place types or missing amenities return an empty `categories` list. Freshness: public cached up to 24 hours. Errors: 422 validation_error, 404 not_found, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "operationId": "get_poi_amenities",
+        "method": "GET",
+        "path": "/v1/travel-places/get_poi_amenities",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "contentId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "description": "Required place content id (1-64 letters/digits/underscore/hyphen). Obtain from `typeahead` suggestions[].content_id or `search_listings` listings[].id; pass unchanged to get_details/get_poi_reviews/get_poi_amenities/get_poi_full_about/get_media_gallery.",
+              "example": "21261955"
+            },
+            "contentType": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "restaurant",
+                "attraction"
+              ],
+              "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+              "example": "hotel"
+            },
+            "currency": {
+              "default": "USD",
+              "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+              "example": "USD",
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "lang": {
+              "default": "en_US",
+              "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+              "example": "en_US",
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$"
+            }
+          },
+          "required": [
+            "contentId",
+            "contentType",
+            "currency",
+            "lang"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "contentId": "21261955",
+            "contentType": "hotel",
+            "currency": "USD",
+            "lang": "en_US"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "title",
+                  "items"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_poi_full_about",
+        "title": "Get place full about",
+        "description": "Retrieve full about text and grouped detail lists for a place. Use a content id from `typeahead` or `search_listings`. Inputs: `contentId` (required place content id, 1-64 letters/digits/underscore/hyphen), `contentType` (required hotel | restaurant | attraction matching the place), optional `currency` (default USD), optional `lang` (default en_US). Output: `{ about: string, details: Record<string, string[]> }`; places without full-about content return an empty `about` and/or empty `details` record. Freshness: public cached up to 24 hours. Errors: 422 validation_error, 404 not_found, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "operationId": "get_poi_full_about",
+        "method": "GET",
+        "path": "/v1/travel-places/get_poi_full_about",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "contentId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "description": "Required place content id (1-64 letters/digits/underscore/hyphen). Obtain from `typeahead` suggestions[].content_id or `search_listings` listings[].id; pass unchanged to get_details/get_poi_reviews/get_poi_amenities/get_poi_full_about/get_media_gallery.",
+              "example": "21261955"
+            },
+            "contentType": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "restaurant",
+                "attraction"
+              ],
+              "description": "Required place type: `hotel`, `restaurant`, or `attraction`. Must match the place whose id is passed; determines which detail/amenities/gallery behavior applies.",
+              "example": "hotel"
+            },
+            "currency": {
+              "default": "USD",
+              "description": "Optional 3-uppercase-letter ISO 4217 currency code; defaults to `USD`. Affects currency-dependent `price` values in responses; invalid codes are rejected with 422.",
+              "example": "USD",
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "lang": {
+              "default": "en_US",
+              "description": "Optional locale in `xx_YY` format (lowercase language, underscore, uppercase region); defaults to `en_US`. Controls localized names, descriptions, about text, and reviews.",
+              "example": "en_US",
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$"
+            }
+          },
+          "required": [
+            "contentId",
+            "contentType",
+            "currency",
+            "lang"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "contentId": "23023329",
+            "contentType": "restaurant",
+            "currency": "USD",
+            "lang": "en_US"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "about": {
+              "type": "string"
+            },
+            "details": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": [
+            "about",
+            "details"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

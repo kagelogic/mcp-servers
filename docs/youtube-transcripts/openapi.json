@@ -1,0 +1,1094 @@
+{
+  "openapi": "3.2.1",
+  "info": {
+    "title": "youtube-transcripts API",
+    "version": "0.1.4",
+    "description": "Public Gateway REST API for youtube-transcripts. JSON success responses use { data, meta: { request_id } }; errors use { error: { code, message, request_id, details? } }. Raw streaming responses and MCP JSON-RPC follow their own protocols. MCP 2026-07-28 endpoint: /mcp/youtube-transcripts; MCP tools return the route output schema directly in structuredContent and are listed in x-mcp metadata."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Relative to Gateway origin so Swagger UI Try-it-out targets /v1/<service> same-origin."
+    }
+  ],
+  "tags": [
+    {
+      "name": "youtube-transcripts",
+      "description": "Product Service youtube-transcripts public API routes forwarded by Gateway."
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Gateway API key `sk_<32hex>_<32hex>.<43chars>` sent as `Authorization: Bearer <key>` on `/v1/*`. MCP `/mcp/<slug>` additionally accepts an OAuth 2.1 access JWT."
+      }
+    },
+    "schemas": {
+      "ApiMeta": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "code"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/v1/youtube-transcripts/transcript-languages": {
+      "get": {
+        "operationId": "get-transcript-languages",
+        "summary": "List available YouTube transcript languages",
+        "description": "List available transcript languages and translation targets for a YouTube video. Use this first when you need to know which captions exist or which language codes to request; use `get-transcript` to fetch the actual snippets. Input: `videoId` (required 1-32 letters/digits/underscore/hyphen, not a URL; extract it from a YouTube URL). Output: `{ videoId, transcripts: [{ language, languageCode, isGenerated, isTranslatable, translationLanguages: [{ language, languageCode }] }], translationLanguages: [...] }`; `transcripts` may contain manual and generated entries for the same language, and each `languageCode` is valid input for `get-transcript`. Workflow: get-transcript-languages -> choose languageCodes or translateTo -> get-transcript. Freshness: public cached up to 24 hours; cache keys are version-scoped. Errors: 404 for unavailable/disabled/no usable transcripts, 403 for age-restricted, 422 invalid videoId, 502 for blocked or malformed upstream, 504 for timeout; messages never expose upstream bodies, tokens, or session data.",
+        "tags": [
+          "youtube-transcripts"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "description": "Required YouTube video id (1-32 letters, digits, underscores, or hyphens). Extract the id from a YouTube URL such as `youtube.com/watch?v=dQw4w9WgXcQ` and pass only `dQw4w9WgXcQ`; never pass a URL to the service.",
+              "example": "dQw4w9WgXcQ"
+            },
+            "required": true,
+            "description": "Required YouTube video id (1-32 letters, digits, underscores, or hyphens). Extract the id from a YouTube URL such as `youtube.com/watch?v=dQw4w9WgXcQ` and pass only `dQw4w9WgXcQ`; never pass a URL to the service.",
+            "name": "videoId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "videoId": {
+                          "type": "string"
+                        },
+                        "transcripts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "language": {
+                                "type": "string"
+                              },
+                              "languageCode": {
+                                "type": "string"
+                              },
+                              "isGenerated": {
+                                "type": "boolean"
+                              },
+                              "isTranslatable": {
+                                "type": "boolean"
+                              },
+                              "translationLanguages": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "language": {
+                                      "type": "string"
+                                    },
+                                    "languageCode": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "language",
+                                    "languageCode"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "language",
+                              "languageCode",
+                              "isGenerated",
+                              "isTranslatable",
+                              "translationLanguages"
+                            ]
+                          }
+                        },
+                        "translationLanguages": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "language": {
+                                "type": "string"
+                              },
+                              "languageCode": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "language",
+                              "languageCode"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "videoId",
+                        "transcripts",
+                        "translationLanguages"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/youtube-transcripts/transcript": {
+      "get": {
+        "operationId": "get-transcript",
+        "summary": "Fetch or translate YouTube transcript snippets",
+        "description": "Fetch transcript snippets for a YouTube video, optionally translating them. Use after `get-transcript-languages` when you need language availability; use this only when you need the snippet text/timestamps. Inputs: `videoId` (required 1-32 letters/digits/underscore/hyphen, not a URL), `languages` (optional comma-separated priority list such as `en,id,de`; default `en`), `transcriptType` (optional `any`/`manual`/`generated`; `any` prefers manual then generated, default `any`), `preserveFormatting` (optional true/false; default false strips markup), and `translateTo` (optional target language code available in the selected transcript's translationLanguages; v1 supports translation). Output: `{ videoId, language, languageCode, isGenerated, isTranslated, translationOf: { language, languageCode } | null, snippets: [{ text, start, duration }], snippetCount, truncated, availableLanguages: [...] }`; `start`/`duration` are seconds, `truncated` is true when the bounded output was cut, and `availableLanguages` lets a model self-correct language choices. Workflow: get-transcript-languages -> get-transcript. Freshness: public cached up to 24 hours; translation uses its own version-scoped cache key. Errors: 404 for no matching transcript/disabled/unavailable, 403 for age-restricted, 422 invalid input/translation unavailable, 502 blocked/malformed upstream, 504 timeout; messages never expose upstream bodies, tokens, cookies, or raw transcript content.",
+        "tags": [
+          "youtube-transcripts"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "description": "Required YouTube video id (1-32 letters, digits, underscores, or hyphens). Extract the id from a YouTube URL such as `youtube.com/watch?v=dQw4w9WgXcQ` and pass only `dQw4w9WgXcQ`; never pass a URL to the service.",
+              "example": "dQw4w9WgXcQ"
+            },
+            "required": true,
+            "description": "Required YouTube video id (1-32 letters, digits, underscores, or hyphens). Extract the id from a YouTube URL such as `youtube.com/watch?v=dQw4w9WgXcQ` and pass only `dQw4w9WgXcQ`; never pass a URL to the service.",
+            "name": "videoId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+(?:\\s*,\\s*[A-Za-z0-9_-]+)*$",
+              "default": "en",
+              "description": "Comma-separated language priority list, for example `en,id,de`; lowercase or provider language codes are accepted. The service tries each code in order and prefers manually created transcripts before generated ones for `any`. Defaults to `en` when omitted.",
+              "example": "en,id,de"
+            },
+            "required": false,
+            "description": "Comma-separated language priority list, for example `en,id,de`; lowercase or provider language codes are accepted. The service tries each code in order and prefers manually created transcripts before generated ones for `any`. Defaults to `en` when omitted.",
+            "name": "languages",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "any",
+                "manual",
+                "generated"
+              ],
+              "default": "any",
+              "description": "Transcript type filter: `any` prefers manually created transcripts then generated ones, `manual` only manual captions, `generated` only auto-generated captions. Defaults to `any`.",
+              "example": "any"
+            },
+            "required": false,
+            "description": "Transcript type filter: `any` prefers manually created transcripts then generated ones, `manual` only manual captions, `generated` only auto-generated captions. Defaults to `any`.",
+            "name": "transcriptType",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              ],
+              "default": false,
+              "description": "When true, keep supported HTML formatting tags such as bold/italic in snippet text; when false (default), strip all markup. REST query values are `true` or `false`; MCP may send a boolean.",
+              "example": false
+            },
+            "required": false,
+            "description": "When true, keep supported HTML formatting tags such as bold/italic in snippet text; when false (default), strip all markup. REST query values are `true` or `false`; MCP may send a boolean.",
+            "name": "preserveFormatting",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "description": "Optional target language code for automatic translation of a translatable transcript, for example `id` or `de`. Omit to return the original transcript. The target must be present in that transcript's translationLanguages.",
+              "example": "id"
+            },
+            "required": false,
+            "description": "Optional target language code for automatic translation of a translatable transcript, for example `id` or `de`. Omit to return the original transcript. The target must be present in that transcript's translationLanguages.",
+            "name": "translateTo",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "videoId": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "languageCode": {
+                          "type": "string"
+                        },
+                        "isGenerated": {
+                          "type": "boolean"
+                        },
+                        "isTranslated": {
+                          "type": "boolean"
+                        },
+                        "translationOf": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "language": {
+                              "type": "string"
+                            },
+                            "languageCode": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "language",
+                            "languageCode"
+                          ]
+                        },
+                        "snippets": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "text": {
+                                "type": "string"
+                              },
+                              "start": {
+                                "type": "number"
+                              },
+                              "duration": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "text",
+                              "start",
+                              "duration"
+                            ]
+                          }
+                        },
+                        "snippetCount": {
+                          "type": "number"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        },
+                        "availableLanguages": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "language": {
+                                "type": "string"
+                              },
+                              "languageCode": {
+                                "type": "string"
+                              },
+                              "isGenerated": {
+                                "type": "boolean"
+                              },
+                              "isTranslatable": {
+                                "type": "boolean"
+                              },
+                              "translationLanguages": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "language": {
+                                      "type": "string"
+                                    },
+                                    "languageCode": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "language",
+                                    "languageCode"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "language",
+                              "languageCode",
+                              "isGenerated",
+                              "isTranslatable",
+                              "translationLanguages"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "videoId",
+                        "language",
+                        "languageCode",
+                        "isGenerated",
+                        "isTranslated",
+                        "translationOf",
+                        "snippets",
+                        "snippetCount",
+                        "truncated",
+                        "availableLanguages"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {},
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "x-mcp": {
+    "endpoint": "/mcp/youtube-transcripts",
+    "protocolVersion": "2026-07-28",
+    "serverInfo": {
+      "name": "youtube-transcripts",
+      "version": "0.1.4"
+    },
+    "auth": "OAuth 2.1 access token with mcp:access scope or API key fallback via Authorization: Bearer <token>.",
+    "tools": [
+      {
+        "name": "get-transcript-languages",
+        "title": "List available YouTube transcript languages",
+        "description": "List available transcript languages and translation targets for a YouTube video. Use this first when you need to know which captions exist or which language codes to request; use `get-transcript` to fetch the actual snippets. Input: `videoId` (required 1-32 letters/digits/underscore/hyphen, not a URL; extract it from a YouTube URL). Output: `{ videoId, transcripts: [{ language, languageCode, isGenerated, isTranslatable, translationLanguages: [{ language, languageCode }] }], translationLanguages: [...] }`; `transcripts` may contain manual and generated entries for the same language, and each `languageCode` is valid input for `get-transcript`. Workflow: get-transcript-languages -> choose languageCodes or translateTo -> get-transcript. Freshness: public cached up to 24 hours; cache keys are version-scoped. Errors: 404 for unavailable/disabled/no usable transcripts, 403 for age-restricted, 422 invalid videoId, 502 for blocked or malformed upstream, 504 for timeout; messages never expose upstream bodies, tokens, or session data.",
+        "operationId": "get-transcript-languages",
+        "method": "GET",
+        "path": "/v1/youtube-transcripts/transcript-languages",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "videoId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "description": "Required YouTube video id (1-32 letters, digits, underscores, or hyphens). Extract the id from a YouTube URL such as `youtube.com/watch?v=dQw4w9WgXcQ` and pass only `dQw4w9WgXcQ`; never pass a URL to the service.",
+              "example": "dQw4w9WgXcQ"
+            }
+          },
+          "required": [
+            "videoId"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "videoId": "dQw4w9WgXcQ"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "videoId": {
+              "type": "string"
+            },
+            "transcripts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "type": "string"
+                  },
+                  "languageCode": {
+                    "type": "string"
+                  },
+                  "isGenerated": {
+                    "type": "boolean"
+                  },
+                  "isTranslatable": {
+                    "type": "boolean"
+                  },
+                  "translationLanguages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": {
+                          "type": "string"
+                        },
+                        "languageCode": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "language",
+                        "languageCode"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "language",
+                  "languageCode",
+                  "isGenerated",
+                  "isTranslatable",
+                  "translationLanguages"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "translationLanguages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "type": "string"
+                  },
+                  "languageCode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "language",
+                  "languageCode"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "videoId",
+            "transcripts",
+            "translationLanguages"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get-transcript",
+        "title": "Fetch or translate YouTube transcript snippets",
+        "description": "Fetch transcript snippets for a YouTube video, optionally translating them. Use after `get-transcript-languages` when you need language availability; use this only when you need the snippet text/timestamps. Inputs: `videoId` (required 1-32 letters/digits/underscore/hyphen, not a URL), `languages` (optional comma-separated priority list such as `en,id,de`; default `en`), `transcriptType` (optional `any`/`manual`/`generated`; `any` prefers manual then generated, default `any`), `preserveFormatting` (optional true/false; default false strips markup), and `translateTo` (optional target language code available in the selected transcript's translationLanguages; v1 supports translation). Output: `{ videoId, language, languageCode, isGenerated, isTranslated, translationOf: { language, languageCode } | null, snippets: [{ text, start, duration }], snippetCount, truncated, availableLanguages: [...] }`; `start`/`duration` are seconds, `truncated` is true when the bounded output was cut, and `availableLanguages` lets a model self-correct language choices. Workflow: get-transcript-languages -> get-transcript. Freshness: public cached up to 24 hours; translation uses its own version-scoped cache key. Errors: 404 for no matching transcript/disabled/unavailable, 403 for age-restricted, 422 invalid input/translation unavailable, 502 blocked/malformed upstream, 504 timeout; messages never expose upstream bodies, tokens, cookies, or raw transcript content.",
+        "operationId": "get-transcript",
+        "method": "GET",
+        "path": "/v1/youtube-transcripts/transcript",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "videoId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "description": "Required YouTube video id (1-32 letters, digits, underscores, or hyphens). Extract the id from a YouTube URL such as `youtube.com/watch?v=dQw4w9WgXcQ` and pass only `dQw4w9WgXcQ`; never pass a URL to the service.",
+              "example": "dQw4w9WgXcQ"
+            },
+            "languages": {
+              "default": "en",
+              "description": "Comma-separated language priority list, for example `en,id,de`; lowercase or provider language codes are accepted. The service tries each code in order and prefers manually created transcripts before generated ones for `any`. Defaults to `en` when omitted.",
+              "example": "en,id,de",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+(?:\\s*,\\s*[A-Za-z0-9_-]+)*$"
+            },
+            "transcriptType": {
+              "default": "any",
+              "description": "Transcript type filter: `any` prefers manually created transcripts then generated ones, `manual` only manual captions, `generated` only auto-generated captions. Defaults to `any`.",
+              "example": "any",
+              "type": "string",
+              "enum": [
+                "any",
+                "manual",
+                "generated"
+              ]
+            },
+            "preserveFormatting": {
+              "default": false,
+              "description": "When true, keep supported HTML formatting tags such as bold/italic in snippet text; when false (default), strip all markup. REST query values are `true` or `false`; MCP may send a boolean.",
+              "example": false,
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              ]
+            },
+            "translateTo": {
+              "description": "Optional target language code for automatic translation of a translatable transcript, for example `id` or `de`. Omit to return the original transcript. The target must be present in that transcript's translationLanguages.",
+              "example": "id",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          },
+          "required": [
+            "videoId",
+            "languages",
+            "transcriptType",
+            "preserveFormatting"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "videoId": "dQw4w9WgXcQ",
+            "languages": "en,id",
+            "transcriptType": "any",
+            "preserveFormatting": false
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "videoId": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "languageCode": {
+              "type": "string"
+            },
+            "isGenerated": {
+              "type": "boolean"
+            },
+            "isTranslated": {
+              "type": "boolean"
+            },
+            "translationOf": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "language": {
+                      "type": "string"
+                    },
+                    "languageCode": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "language",
+                    "languageCode"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "snippets": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "start": {
+                    "type": "number"
+                  },
+                  "duration": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "text",
+                  "start",
+                  "duration"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "snippetCount": {
+              "type": "number"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "availableLanguages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "type": "string"
+                  },
+                  "languageCode": {
+                    "type": "string"
+                  },
+                  "isGenerated": {
+                    "type": "boolean"
+                  },
+                  "isTranslatable": {
+                    "type": "boolean"
+                  },
+                  "translationLanguages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "language": {
+                          "type": "string"
+                        },
+                        "languageCode": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "language",
+                        "languageCode"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "language",
+                  "languageCode",
+                  "isGenerated",
+                  "isTranslatable",
+                  "translationLanguages"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "videoId",
+            "language",
+            "languageCode",
+            "isGenerated",
+            "isTranslated",
+            "translationOf",
+            "snippets",
+            "snippetCount",
+            "truncated",
+            "availableLanguages"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

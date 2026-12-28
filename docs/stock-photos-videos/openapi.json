@@ -1,0 +1,1271 @@
+{
+  "openapi": "3.2.1",
+  "info": {
+    "title": "stock-photos-videos API",
+    "version": "0.1.3",
+    "description": "Public Gateway REST API for stock-photos-videos. JSON success responses use { data, meta: { request_id } }; errors use { error: { code, message, request_id, details? } }. Raw streaming responses and MCP JSON-RPC follow their own protocols. MCP 2026-07-28 endpoint: /mcp/stock-photos-videos; MCP tools return the route output schema directly in structuredContent and are listed in x-mcp metadata."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Relative to Gateway origin so Swagger UI Try-it-out targets /v1/<service> same-origin."
+    }
+  ],
+  "tags": [
+    {
+      "name": "stock-photos-videos",
+      "description": "Product Service stock-photos-videos public API routes forwarded by Gateway."
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Gateway API key `sk_<32hex>_<32hex>.<43chars>` sent as `Authorization: Bearer <key>` on `/v1/*`. MCP `/mcp/<slug>` additionally accepts an OAuth 2.1 access JWT."
+      }
+    },
+    "schemas": {
+      "ApiMeta": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "code"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/v1/stock-photos-videos/get_photos": {
+      "get": {
+        "operationId": "get_photos",
+        "summary": "Search stock photos",
+        "description": "Search stock photos by keyword. Use when you need photo candidates; use `get_videos` for videos and `get_media_detail` when you need a download URL for a chosen id. Inputs: `query` (required string, 1-200 characters, must contain a non-whitespace character; leading/trailing whitespace is preserved) — the search keyword/phrase; optional `size` (enum large | medium | small; provider minimum-size filter; omit for provider default), optional `orientation` (enum landscape | portrait | square; omit for any orientation), optional `page` (integer 1-1000, default 1; the service requests 15 results per page and returns up to 15 photos). Output: `{ photos: [{ id, title, description, width, height, aspect_ratio, preview_url, preview_kind }] }`; `photos` can be empty; `id` is the value to pass to `get_media_detail`; `preview_url` is a safe HTTPS preview URL or empty string; `preview_kind` is `image` or `video`; search results intentionally omit `download_link`. Workflow: get_photos -> inspect candidates -> get_media_detail with chosen id. Freshness: public cached up to 24 hours. Errors: 422 validation_error/upstream_rejected, 500 internal_error, 502 upstream_error, 504 upstream_timeout, 404 not_found; messages are provider-brand-free.",
+        "tags": [
+          "stock-photos-videos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "\\S",
+              "description": "Required search keyword or phrase for stock media. Must be 1-200 characters and contain at least one non-whitespace character; leading/trailing whitespace is preserved (not trimmed). Use a concise topic such as `nature` or `city skyline`.",
+              "example": "nature"
+            },
+            "required": true,
+            "description": "Required search keyword or phrase for stock media. Must be 1-200 characters and contain at least one non-whitespace character; leading/trailing whitespace is preserved (not trimmed). Use a concise topic such as `nature` or `city skyline`.",
+            "name": "query",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "large",
+                "medium",
+                "small"
+              ],
+              "description": "Optional provider minimum-size filter: `large`, `medium`, or `small`. Omit to use the provider default; values outside this enum are rejected with 422.",
+              "example": "large"
+            },
+            "required": false,
+            "description": "Optional provider minimum-size filter: `large`, `medium`, or `small`. Omit to use the provider default; values outside this enum are rejected with 422.",
+            "name": "size",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "landscape",
+                "portrait",
+                "square"
+              ],
+              "description": "Optional orientation filter: `landscape`, `portrait`, or `square`. Omit to accept any orientation; values outside this enum are rejected with 422.",
+              "example": "landscape"
+            },
+            "required": false,
+            "description": "Optional orientation filter: `landscape`, `portrait`, or `square`. Omit to accept any orientation; values outside this enum are rejected with 422.",
+            "name": "orientation",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "description": "Optional 1-based result page, integer 1-1000; defaults to 1. The service requests 15 items per page and returns at most 15 summaries; increment page to browse more results (no next-page token is returned).",
+              "example": 1
+            },
+            "required": false,
+            "description": "Optional 1-based result page, integer 1-1000; defaults to 1. The service requests 15 items per page and returns at most 15 summaries; increment page to browse more results (no next-page token is returned).",
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "photos": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "height": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "aspect_ratio": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "preview_url": {
+                                "type": "string"
+                              },
+                              "preview_kind": {
+                                "type": "string",
+                                "enum": [
+                                  "image",
+                                  "video"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title",
+                              "description",
+                              "width",
+                              "height",
+                              "aspect_ratio",
+                              "preview_url",
+                              "preview_kind"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "photos"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-photos-videos/get_videos": {
+      "get": {
+        "operationId": "get_videos",
+        "summary": "Search stock videos",
+        "description": "Search stock videos by keyword. Use when you need video candidates; use `get_photos` for photos and `get_media_detail` when you need a download URL for a chosen id. Inputs: `query` (required string, 1-200 characters, must contain a non-whitespace character; leading/trailing whitespace is preserved) — the search keyword/phrase; optional `size` (enum large | medium | small; provider minimum-size filter; omit for provider default), optional `orientation` (enum landscape | portrait | square; omit for any orientation), optional `page` (integer 1-1000, default 1; the service requests 15 results per page and returns up to 15 videos). Output: `{ videos: [{ id, title, description, width, height, aspect_ratio, preview_url, preview_kind }] }`; `videos` can be empty; `id` is the value to pass to `get_media_detail`; `preview_url` is a safe HTTPS preview URL or empty string; `preview_kind` is `image` or `video`; search results intentionally omit `download_link`. Workflow: get_videos -> inspect candidates -> get_media_detail with chosen id. Freshness: public cached up to 24 hours. Errors: 422 validation_error/upstream_rejected, 500 internal_error, 502 upstream_error, 504 upstream_timeout, 404 not_found; messages are provider-brand-free.",
+        "tags": [
+          "stock-photos-videos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "\\S",
+              "description": "Required search keyword or phrase for stock media. Must be 1-200 characters and contain at least one non-whitespace character; leading/trailing whitespace is preserved (not trimmed). Use a concise topic such as `nature` or `city skyline`.",
+              "example": "nature"
+            },
+            "required": true,
+            "description": "Required search keyword or phrase for stock media. Must be 1-200 characters and contain at least one non-whitespace character; leading/trailing whitespace is preserved (not trimmed). Use a concise topic such as `nature` or `city skyline`.",
+            "name": "query",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "large",
+                "medium",
+                "small"
+              ],
+              "description": "Optional provider minimum-size filter: `large`, `medium`, or `small`. Omit to use the provider default; values outside this enum are rejected with 422.",
+              "example": "large"
+            },
+            "required": false,
+            "description": "Optional provider minimum-size filter: `large`, `medium`, or `small`. Omit to use the provider default; values outside this enum are rejected with 422.",
+            "name": "size",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "landscape",
+                "portrait",
+                "square"
+              ],
+              "description": "Optional orientation filter: `landscape`, `portrait`, or `square`. Omit to accept any orientation; values outside this enum are rejected with 422.",
+              "example": "landscape"
+            },
+            "required": false,
+            "description": "Optional orientation filter: `landscape`, `portrait`, or `square`. Omit to accept any orientation; values outside this enum are rejected with 422.",
+            "name": "orientation",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "description": "Optional 1-based result page, integer 1-1000; defaults to 1. The service requests 15 items per page and returns at most 15 summaries; increment page to browse more results (no next-page token is returned).",
+              "example": 1
+            },
+            "required": false,
+            "description": "Optional 1-based result page, integer 1-1000; defaults to 1. The service requests 15 items per page and returns at most 15 summaries; increment page to browse more results (no next-page token is returned).",
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "videos": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "height": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "aspect_ratio": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "preview_url": {
+                                "type": "string"
+                              },
+                              "preview_kind": {
+                                "type": "string",
+                                "enum": [
+                                  "image",
+                                  "video"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title",
+                              "description",
+                              "width",
+                              "height",
+                              "aspect_ratio",
+                              "preview_url",
+                              "preview_kind"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "videos"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-photos-videos/get_media_detail": {
+      "get": {
+        "operationId": "get_media_detail",
+        "summary": "Get stock media detail and download link",
+        "description": "Retrieve detailed metadata and the download link for a specific stock photo or video id. Use this after `get_photos` or `get_videos` selects an id; each detail request is a separate billable request. Input: `id` (required string, 1-128 characters, letters/digits/underscore/hyphen only) — exactly the `id` returned by `get_photos` or `get_videos`; the service resolves whether it is a photo or video from the id/provider. Output: `{ id, title, description, width, height, aspect_ratio, preview_url, preview_kind, download_link }`; `download_link` is the safe HTTPS download URL when available (may be empty string if the provider has none), and the remaining fields match the search summary. Workflow: get_photos or get_videos -> get_media_detail(id). Freshness: public cached up to 24 hours. Errors: 404 not_found for unknown media, 422 validation_error/upstream_rejected, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "tags": [
+          "stock-photos-videos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "description": "Required media id returned by `get_photos` or `get_videos` (`photos[].id` or `videos[].id`). Must be 1-128 characters containing only letters, digits, underscores, or hyphens; pass it unchanged to retrieve detail and download_link.",
+              "example": "2014422"
+            },
+            "required": true,
+            "description": "Required media id returned by `get_photos` or `get_videos` (`photos[].id` or `videos[].id`). Must be 1-128 characters containing only letters, digits, underscores, or hyphens; pass it unchanged to retrieve detail and download_link.",
+            "name": "id",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "height": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "aspect_ratio": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "preview_url": {
+                          "type": "string"
+                        },
+                        "preview_kind": {
+                          "type": "string",
+                          "enum": [
+                            "image",
+                            "video"
+                          ]
+                        },
+                        "download_link": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title",
+                        "description",
+                        "width",
+                        "height",
+                        "aspect_ratio",
+                        "preview_url",
+                        "preview_kind",
+                        "download_link"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {},
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "x-mcp": {
+    "endpoint": "/mcp/stock-photos-videos",
+    "protocolVersion": "2026-07-28",
+    "serverInfo": {
+      "name": "stock-photos-videos",
+      "version": "0.1.3"
+    },
+    "auth": "OAuth 2.1 access token with mcp:access scope or API key fallback via Authorization: Bearer <token>.",
+    "tools": [
+      {
+        "name": "get_photos",
+        "title": "Search stock photos",
+        "description": "Search stock photos by keyword. Use when you need photo candidates; use `get_videos` for videos and `get_media_detail` when you need a download URL for a chosen id. Inputs: `query` (required string, 1-200 characters, must contain a non-whitespace character; leading/trailing whitespace is preserved) — the search keyword/phrase; optional `size` (enum large | medium | small; provider minimum-size filter; omit for provider default), optional `orientation` (enum landscape | portrait | square; omit for any orientation), optional `page` (integer 1-1000, default 1; the service requests 15 results per page and returns up to 15 photos). Output: `{ photos: [{ id, title, description, width, height, aspect_ratio, preview_url, preview_kind }] }`; `photos` can be empty; `id` is the value to pass to `get_media_detail`; `preview_url` is a safe HTTPS preview URL or empty string; `preview_kind` is `image` or `video`; search results intentionally omit `download_link`. Workflow: get_photos -> inspect candidates -> get_media_detail with chosen id. Freshness: public cached up to 24 hours. Errors: 422 validation_error/upstream_rejected, 500 internal_error, 502 upstream_error, 504 upstream_timeout, 404 not_found; messages are provider-brand-free.",
+        "operationId": "get_photos",
+        "method": "GET",
+        "path": "/v1/stock-photos-videos/get_photos",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "\\S",
+              "description": "Required search keyword or phrase for stock media. Must be 1-200 characters and contain at least one non-whitespace character; leading/trailing whitespace is preserved (not trimmed). Use a concise topic such as `nature` or `city skyline`.",
+              "example": "nature"
+            },
+            "size": {
+              "description": "Optional provider minimum-size filter: `large`, `medium`, or `small`. Omit to use the provider default; values outside this enum are rejected with 422.",
+              "example": "large",
+              "type": "string",
+              "enum": [
+                "large",
+                "medium",
+                "small"
+              ]
+            },
+            "orientation": {
+              "description": "Optional orientation filter: `landscape`, `portrait`, or `square`. Omit to accept any orientation; values outside this enum are rejected with 422.",
+              "example": "landscape",
+              "type": "string",
+              "enum": [
+                "landscape",
+                "portrait",
+                "square"
+              ]
+            },
+            "page": {
+              "description": "Optional 1-based result page, integer 1-1000; defaults to 1. The service requests 15 items per page and returns at most 15 summaries; increment page to browse more results (no next-page token is returned).",
+              "example": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "query": "nature",
+            "size": "large",
+            "orientation": "landscape",
+            "page": 1
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "photos": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "height": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "aspect_ratio": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "preview_url": {
+                    "type": "string"
+                  },
+                  "preview_kind": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "description",
+                  "width",
+                  "height",
+                  "aspect_ratio",
+                  "preview_url",
+                  "preview_kind"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "photos"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_videos",
+        "title": "Search stock videos",
+        "description": "Search stock videos by keyword. Use when you need video candidates; use `get_photos` for photos and `get_media_detail` when you need a download URL for a chosen id. Inputs: `query` (required string, 1-200 characters, must contain a non-whitespace character; leading/trailing whitespace is preserved) — the search keyword/phrase; optional `size` (enum large | medium | small; provider minimum-size filter; omit for provider default), optional `orientation` (enum landscape | portrait | square; omit for any orientation), optional `page` (integer 1-1000, default 1; the service requests 15 results per page and returns up to 15 videos). Output: `{ videos: [{ id, title, description, width, height, aspect_ratio, preview_url, preview_kind }] }`; `videos` can be empty; `id` is the value to pass to `get_media_detail`; `preview_url` is a safe HTTPS preview URL or empty string; `preview_kind` is `image` or `video`; search results intentionally omit `download_link`. Workflow: get_videos -> inspect candidates -> get_media_detail with chosen id. Freshness: public cached up to 24 hours. Errors: 422 validation_error/upstream_rejected, 500 internal_error, 502 upstream_error, 504 upstream_timeout, 404 not_found; messages are provider-brand-free.",
+        "operationId": "get_videos",
+        "method": "GET",
+        "path": "/v1/stock-photos-videos/get_videos",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "\\S",
+              "description": "Required search keyword or phrase for stock media. Must be 1-200 characters and contain at least one non-whitespace character; leading/trailing whitespace is preserved (not trimmed). Use a concise topic such as `nature` or `city skyline`.",
+              "example": "nature"
+            },
+            "size": {
+              "description": "Optional provider minimum-size filter: `large`, `medium`, or `small`. Omit to use the provider default; values outside this enum are rejected with 422.",
+              "example": "large",
+              "type": "string",
+              "enum": [
+                "large",
+                "medium",
+                "small"
+              ]
+            },
+            "orientation": {
+              "description": "Optional orientation filter: `landscape`, `portrait`, or `square`. Omit to accept any orientation; values outside this enum are rejected with 422.",
+              "example": "landscape",
+              "type": "string",
+              "enum": [
+                "landscape",
+                "portrait",
+                "square"
+              ]
+            },
+            "page": {
+              "description": "Optional 1-based result page, integer 1-1000; defaults to 1. The service requests 15 items per page and returns at most 15 summaries; increment page to browse more results (no next-page token is returned).",
+              "example": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "query": "nature",
+            "size": "large",
+            "orientation": "landscape",
+            "page": 1
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "videos": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "height": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "aspect_ratio": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "preview_url": {
+                    "type": "string"
+                  },
+                  "preview_kind": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "description",
+                  "width",
+                  "height",
+                  "aspect_ratio",
+                  "preview_url",
+                  "preview_kind"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "videos"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_media_detail",
+        "title": "Get stock media detail and download link",
+        "description": "Retrieve detailed metadata and the download link for a specific stock photo or video id. Use this after `get_photos` or `get_videos` selects an id; each detail request is a separate billable request. Input: `id` (required string, 1-128 characters, letters/digits/underscore/hyphen only) — exactly the `id` returned by `get_photos` or `get_videos`; the service resolves whether it is a photo or video from the id/provider. Output: `{ id, title, description, width, height, aspect_ratio, preview_url, preview_kind, download_link }`; `download_link` is the safe HTTPS download URL when available (may be empty string if the provider has none), and the remaining fields match the search summary. Workflow: get_photos or get_videos -> get_media_detail(id). Freshness: public cached up to 24 hours. Errors: 404 not_found for unknown media, 422 validation_error/upstream_rejected, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "operationId": "get_media_detail",
+        "method": "GET",
+        "path": "/v1/stock-photos-videos/get_media_detail",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "description": "Required media id returned by `get_photos` or `get_videos` (`photos[].id` or `videos[].id`). Must be 1-128 characters containing only letters, digits, underscores, or hyphens; pass it unchanged to retrieve detail and download_link.",
+              "example": "2014422"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "id": "2014422"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0
+            },
+            "height": {
+              "type": "number",
+              "minimum": 0
+            },
+            "aspect_ratio": {
+              "type": "number",
+              "minimum": 0
+            },
+            "preview_url": {
+              "type": "string"
+            },
+            "preview_kind": {
+              "type": "string",
+              "enum": [
+                "image",
+                "video"
+              ]
+            },
+            "download_link": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "description",
+            "width",
+            "height",
+            "aspect_ratio",
+            "preview_url",
+            "preview_kind",
+            "download_link"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

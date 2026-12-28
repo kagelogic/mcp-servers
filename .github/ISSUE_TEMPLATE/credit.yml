@@ -1,0 +1,27 @@
+name: Credit and pricing question
+description: Ask about credits, pricing, or billing.
+title: "[credit] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include your API key or account secrets. For account-specific issues, contact support from the dashboard.
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      options:
+        - Credit balance
+        - Pricing or packages
+        - Charge on a specific call
+        - Refund
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Which server, which call, and what you expected. Include the request_id if you have it.
+    validations:
+      required: true

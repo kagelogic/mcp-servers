@@ -1,0 +1,1607 @@
+{
+  "openapi": "3.2.1",
+  "info": {
+    "title": "ongkir API",
+    "version": "0.1.5",
+    "description": "Public Gateway REST API for ongkir. JSON success responses use { data, meta: { request_id } }; errors use { error: { code, message, request_id, details? } }. Raw streaming responses and MCP JSON-RPC follow their own protocols. MCP 2026-07-28 endpoint: /mcp/ongkir; MCP tools return the route output schema directly in structuredContent and are listed in x-mcp metadata."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Relative to Gateway origin so Swagger UI Try-it-out targets /v1/<service> same-origin."
+    }
+  ],
+  "tags": [
+    {
+      "name": "ongkir",
+      "description": "Product Service ongkir public API routes forwarded by Gateway."
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Gateway API key `sk_<32hex>_<32hex>.<43chars>` sent as `Authorization: Bearer <key>` on `/v1/*`. MCP `/mcp/<slug>` additionally accepts an OAuth 2.1 access JWT."
+      }
+    },
+    "schemas": {
+      "ApiMeta": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "code"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/v1/ongkir/areas": {
+      "get": {
+        "operationId": "get-areas",
+        "summary": "Search Indonesian shipping areas",
+        "description": "Search Indonesian shipping areas by keyword to find an area ID for rate lookups. Use this first when you need origin_area_id or destination_area_id and do not already have them; it only searches Indonesia. Input: query parameter `input` (required string, 1-100 characters, leading/trailing whitespace trimmed, must contain a non-whitespace character) — a city, district, subdistrict, or postal code, for example `antapani`. Output: `{ success: true, areas: [{ id, name, country_name, country_code, administrative_division_level_1_name/type, administrative_division_level_2_name/type, administrative_division_level_3_name/type, postal_code? }] }`; `areas` may be empty when nothing matches, and each `id` is the area id to pass as `origin_area_id` or `destination_area_id` to `get-rates`. Workflow: get-areas -> choose matching area.id -> get-rates. Freshness: public cached up to 24 hours. Errors: 422 validation_error for invalid input, 500 internal_error for configuration, 502 upstream_error, 504 upstream_timeout; error messages never include provider branding.",
+        "tags": [
+          "ongkir"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "\\S",
+              "description": "Search keyword for an Indonesian area, such as a city, district, subdistrict, or postal code. Required string, 1-100 characters, must contain at least one non-whitespace character; leading and trailing whitespace is trimmed. Use the returned areas[].id with get-rates.",
+              "example": "antapani"
+            },
+            "required": true,
+            "description": "Search keyword for an Indonesian area, such as a city, district, subdistrict, or postal code. Required string, 1-100 characters, must contain at least one non-whitespace character; leading and trailing whitespace is trimmed. Use the returned areas[].id with get-rates.",
+            "name": "input",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "success": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "areas": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "country_name": {
+                                "type": "string"
+                              },
+                              "country_code": {
+                                "type": "string"
+                              },
+                              "administrative_division_level_1_name": {
+                                "type": "string"
+                              },
+                              "administrative_division_level_1_type": {
+                                "type": "string"
+                              },
+                              "administrative_division_level_2_name": {
+                                "type": "string"
+                              },
+                              "administrative_division_level_2_type": {
+                                "type": "string"
+                              },
+                              "administrative_division_level_3_name": {
+                                "type": "string"
+                              },
+                              "administrative_division_level_3_type": {
+                                "type": "string"
+                              },
+                              "postal_code": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "country_name",
+                              "country_code",
+                              "administrative_division_level_1_name",
+                              "administrative_division_level_1_type",
+                              "administrative_division_level_2_name",
+                              "administrative_division_level_2_type",
+                              "administrative_division_level_3_name",
+                              "administrative_division_level_3_type"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "success",
+                        "areas"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ongkir/rates": {
+      "get": {
+        "operationId": "get-rates",
+        "summary": "Get Indonesian courier shipping rates",
+        "description": "Calculate available courier shipping rates from an Indonesian origin area to an Indonesian destination area. Use after `get-areas` supplies both area ids; all metrics are non-negative decimal strings or numbers. Inputs: `origin_area_id` and `destination_area_id` (required strings, 1-64 characters, use `areas[].id` from `get-areas`), optional `items` (1-100 package items; for REST send a URL-encoded JSON array string, for MCP send a JSON array; omit to quote one default item of weight 1000 grams and 1 x 1 x 1 cm; each item field defaults to weight 1000 g, height 1 cm, length 1 cm, width 1 cm and accepts non-negative decimal strings or numbers). Output: `{ success: true, object, message, code, origin, stops, destination, pricing: [{ courier_name, courier_code, courier_service_name, courier_service_code, currency, description, duration, shipment_duration_range, shipment_duration_unit, service_type, shipping_type, price, shipping_fee, shipping_fee_discount, shipping_fee_surcharge, insurance_fee, cash_on_delivery_fee, available_collection_method, available_for_cash_on_delivery, available_for_proof_of_delivery, available_for_instant_waybill_id, available_for_insurance, tax_lines, type }] }`. The service automatically checks a fixed list of supported Indonesian couriers; `origin`/`destination` are resolved location records and `pricing` lists validated options (possibly empty). Workflow: get-areas -> get-rates. Freshness: public cached up to 24 hours. Errors: 422 validation_error/upstream_rejected, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "tags": [
+          "ongkir"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "\\S",
+              "description": "Required origin area id (1-64 characters, must contain a non-whitespace character) obtained from `areas[].id` in a `get-areas` response. Identifies the Indonesian pickup area used for the quote.",
+              "example": "IDNP9IDNC22IDND2064IDZ40394"
+            },
+            "required": true,
+            "description": "Required origin area id (1-64 characters, must contain a non-whitespace character) obtained from `areas[].id` in a `get-areas` response. Identifies the Indonesian pickup area used for the quote.",
+            "name": "origin_area_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "\\S",
+              "description": "Required destination area id (1-64 characters, must contain a non-whitespace character) obtained from `areas[].id` in a `get-areas` response. Identifies the Indonesian delivery area used for the quote.",
+              "example": "IDNP9IDNC22IDND2013IDZ40291"
+            },
+            "required": true,
+            "description": "Required destination area id (1-64 characters, must contain a non-whitespace character) obtained from `areas[].id` in a `get-areas` response. Identifies the Indonesian delivery area used for the quote.",
+            "name": "destination_area_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "weight": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 32,
+                            "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        ],
+                        "default": "1000",
+                        "description": "Package weight in grams as a non-negative decimal string or number. Defaults to 1000.",
+                        "example": "1000"
+                      },
+                      "height": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 32,
+                            "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        ],
+                        "default": "1",
+                        "description": "Package height in centimeters as a non-negative decimal string or number. Defaults to 1.",
+                        "example": "1"
+                      },
+                      "length": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 32,
+                            "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        ],
+                        "default": "1",
+                        "description": "Package length in centimeters as a non-negative decimal string or number. Defaults to 1.",
+                        "example": "1"
+                      },
+                      "width": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 32,
+                            "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        ],
+                        "default": "1",
+                        "description": "Package width in centimeters as a non-negative decimal string or number. Defaults to 1.",
+                        "example": "1"
+                      }
+                    }
+                  }
+                }
+              ],
+              "description": "Optional package items to quote (array of 1-100 items). For REST GET send a URL-encoded JSON array string; for MCP send a JSON array. Omit to quote one default item (weight 1000 grams, height 1 cm, length 1 cm, width 1 cm). Each item may omit fields, which fall back to weight 1000, height 1, length 1, width 1; values are non-negative decimal strings or numbers in grams/cm.",
+              "example": "[{\"weight\":\"1000\",\"height\":\"1\",\"length\":\"1\",\"width\":\"1\"}]"
+            },
+            "required": false,
+            "description": "Optional package items to quote (array of 1-100 items). For REST GET send a URL-encoded JSON array string; for MCP send a JSON array. Omit to quote one default item (weight 1000 grams, height 1 cm, length 1 cm, width 1 cm). Each item may omit fields, which fall back to weight 1000, height 1, length 1, width 1; values are non-negative decimal strings or numbers in grams/cm.",
+            "name": "items",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "success": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "object": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "integer"
+                        },
+                        "origin": {
+                          "type": "object",
+                          "properties": {
+                            "location_id": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "latitude": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "longitude": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "postal_code": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "country_name": {
+                              "type": "string"
+                            },
+                            "country_code": {
+                              "type": "string"
+                            },
+                            "administrative_division_level_1_name": {
+                              "type": "string"
+                            },
+                            "administrative_division_level_1_type": {
+                              "type": "string"
+                            },
+                            "administrative_division_level_2_name": {
+                              "type": "string"
+                            },
+                            "administrative_division_level_2_type": {
+                              "type": "string"
+                            },
+                            "administrative_division_level_3_name": {
+                              "type": "string"
+                            },
+                            "administrative_division_level_3_type": {
+                              "type": "string"
+                            },
+                            "administrative_division_level_4_name": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "administrative_division_level_4_type": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "address": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "location_id",
+                            "latitude",
+                            "longitude",
+                            "postal_code",
+                            "country_name",
+                            "country_code",
+                            "administrative_division_level_1_name",
+                            "administrative_division_level_1_type",
+                            "administrative_division_level_2_name",
+                            "administrative_division_level_2_type",
+                            "administrative_division_level_3_name",
+                            "administrative_division_level_3_type",
+                            "administrative_division_level_4_name",
+                            "administrative_division_level_4_type",
+                            "address"
+                          ]
+                        },
+                        "stops": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                          }
+                        },
+                        "destination": {
+                          "type": "object",
+                          "properties": {
+                            "location_id": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "latitude": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "longitude": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "postal_code": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "country_name": {
+                              "type": "string"
+                            },
+                            "country_code": {
+                              "type": "string"
+                            },
+                            "administrative_division_level_1_name": {
+                              "type": "string"
+                            },
+                            "administrative_division_level_1_type": {
+                              "type": "string"
+                            },
+                            "administrative_division_level_2_name": {
+                              "type": "string"
+                            },
+                            "administrative_division_level_2_type": {
+                              "type": "string"
+                            },
+                            "administrative_division_level_3_name": {
+                              "type": "string"
+                            },
+                            "administrative_division_level_3_type": {
+                              "type": "string"
+                            },
+                            "administrative_division_level_4_name": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "administrative_division_level_4_type": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "address": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "location_id",
+                            "latitude",
+                            "longitude",
+                            "postal_code",
+                            "country_name",
+                            "country_code",
+                            "administrative_division_level_1_name",
+                            "administrative_division_level_1_type",
+                            "administrative_division_level_2_name",
+                            "administrative_division_level_2_type",
+                            "administrative_division_level_3_name",
+                            "administrative_division_level_3_type",
+                            "administrative_division_level_4_name",
+                            "administrative_division_level_4_type",
+                            "address"
+                          ]
+                        },
+                        "pricing": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "available_collection_method": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "available_for_cash_on_delivery": {
+                                "type": "boolean"
+                              },
+                              "available_for_proof_of_delivery": {
+                                "type": "boolean"
+                              },
+                              "available_for_instant_waybill_id": {
+                                "type": "boolean"
+                              },
+                              "available_for_insurance": {
+                                "type": "boolean"
+                              },
+                              "company": {
+                                "type": "string"
+                              },
+                              "courier_name": {
+                                "type": "string"
+                              },
+                              "courier_code": {
+                                "type": "string"
+                              },
+                              "courier_service_name": {
+                                "type": "string"
+                              },
+                              "courier_service_code": {
+                                "type": "string"
+                              },
+                              "currency": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "duration": {
+                                "type": "string"
+                              },
+                              "shipment_duration_range": {
+                                "type": "string"
+                              },
+                              "shipment_duration_unit": {
+                                "type": "string"
+                              },
+                              "service_type": {
+                                "type": "string"
+                              },
+                              "shipping_type": {
+                                "type": "string"
+                              },
+                              "price": {
+                                "type": "number"
+                              },
+                              "shipping_fee": {
+                                "type": "number"
+                              },
+                              "shipping_fee_discount": {
+                                "type": "number"
+                              },
+                              "shipping_fee_surcharge": {
+                                "type": "number"
+                              },
+                              "insurance_fee": {
+                                "type": "number"
+                              },
+                              "cash_on_delivery_fee": {
+                                "type": "number"
+                              },
+                              "tax_lines": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": {}
+                                }
+                              },
+                              "type": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "available_collection_method",
+                              "available_for_cash_on_delivery",
+                              "available_for_proof_of_delivery",
+                              "available_for_instant_waybill_id",
+                              "available_for_insurance",
+                              "company",
+                              "courier_name",
+                              "courier_code",
+                              "courier_service_name",
+                              "courier_service_code",
+                              "currency",
+                              "description",
+                              "duration",
+                              "shipment_duration_range",
+                              "shipment_duration_unit",
+                              "service_type",
+                              "shipping_type",
+                              "price",
+                              "shipping_fee",
+                              "shipping_fee_discount",
+                              "shipping_fee_surcharge",
+                              "insurance_fee",
+                              "cash_on_delivery_fee",
+                              "tax_lines",
+                              "type"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "success",
+                        "object",
+                        "message",
+                        "code",
+                        "origin",
+                        "stops",
+                        "destination",
+                        "pricing"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {},
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "x-mcp": {
+    "endpoint": "/mcp/ongkir",
+    "protocolVersion": "2026-07-28",
+    "serverInfo": {
+      "name": "ongkir",
+      "version": "0.1.5"
+    },
+    "auth": "OAuth 2.1 access token with mcp:access scope or API key fallback via Authorization: Bearer <token>.",
+    "tools": [
+      {
+        "name": "get-areas",
+        "title": "Search Indonesian shipping areas",
+        "description": "Search Indonesian shipping areas by keyword to find an area ID for rate lookups. Use this first when you need origin_area_id or destination_area_id and do not already have them; it only searches Indonesia. Input: query parameter `input` (required string, 1-100 characters, leading/trailing whitespace trimmed, must contain a non-whitespace character) — a city, district, subdistrict, or postal code, for example `antapani`. Output: `{ success: true, areas: [{ id, name, country_name, country_code, administrative_division_level_1_name/type, administrative_division_level_2_name/type, administrative_division_level_3_name/type, postal_code? }] }`; `areas` may be empty when nothing matches, and each `id` is the area id to pass as `origin_area_id` or `destination_area_id` to `get-rates`. Workflow: get-areas -> choose matching area.id -> get-rates. Freshness: public cached up to 24 hours. Errors: 422 validation_error for invalid input, 500 internal_error for configuration, 502 upstream_error, 504 upstream_timeout; error messages never include provider branding.",
+        "operationId": "get-areas",
+        "method": "GET",
+        "path": "/v1/ongkir/areas",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "\\S",
+              "description": "Search keyword for an Indonesian area, such as a city, district, subdistrict, or postal code. Required string, 1-100 characters, must contain at least one non-whitespace character; leading and trailing whitespace is trimmed. Use the returned areas[].id with get-rates.",
+              "example": "antapani"
+            }
+          },
+          "required": [
+            "input"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "input": "antapani"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean",
+              "const": true
+            },
+            "areas": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "country_name": {
+                    "type": "string"
+                  },
+                  "country_code": {
+                    "type": "string"
+                  },
+                  "administrative_division_level_1_name": {
+                    "type": "string"
+                  },
+                  "administrative_division_level_1_type": {
+                    "type": "string"
+                  },
+                  "administrative_division_level_2_name": {
+                    "type": "string"
+                  },
+                  "administrative_division_level_2_type": {
+                    "type": "string"
+                  },
+                  "administrative_division_level_3_name": {
+                    "type": "string"
+                  },
+                  "administrative_division_level_3_type": {
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "country_name",
+                  "country_code",
+                  "administrative_division_level_1_name",
+                  "administrative_division_level_1_type",
+                  "administrative_division_level_2_name",
+                  "administrative_division_level_2_type",
+                  "administrative_division_level_3_name",
+                  "administrative_division_level_3_type"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "success",
+            "areas"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get-rates",
+        "title": "Get Indonesian courier shipping rates",
+        "description": "Calculate available courier shipping rates from an Indonesian origin area to an Indonesian destination area. Use after `get-areas` supplies both area ids; all metrics are non-negative decimal strings or numbers. Inputs: `origin_area_id` and `destination_area_id` (required strings, 1-64 characters, use `areas[].id` from `get-areas`), optional `items` (1-100 package items; for REST send a URL-encoded JSON array string, for MCP send a JSON array; omit to quote one default item of weight 1000 grams and 1 x 1 x 1 cm; each item field defaults to weight 1000 g, height 1 cm, length 1 cm, width 1 cm and accepts non-negative decimal strings or numbers). Output: `{ success: true, object, message, code, origin, stops, destination, pricing: [{ courier_name, courier_code, courier_service_name, courier_service_code, currency, description, duration, shipment_duration_range, shipment_duration_unit, service_type, shipping_type, price, shipping_fee, shipping_fee_discount, shipping_fee_surcharge, insurance_fee, cash_on_delivery_fee, available_collection_method, available_for_cash_on_delivery, available_for_proof_of_delivery, available_for_instant_waybill_id, available_for_insurance, tax_lines, type }] }`. The service automatically checks a fixed list of supported Indonesian couriers; `origin`/`destination` are resolved location records and `pricing` lists validated options (possibly empty). Workflow: get-areas -> get-rates. Freshness: public cached up to 24 hours. Errors: 422 validation_error/upstream_rejected, 500 internal_error, 502 upstream_error, 504 upstream_timeout; messages are provider-brand-free.",
+        "operationId": "get-rates",
+        "method": "GET",
+        "path": "/v1/ongkir/rates",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "origin_area_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "\\S",
+              "description": "Required origin area id (1-64 characters, must contain a non-whitespace character) obtained from `areas[].id` in a `get-areas` response. Identifies the Indonesian pickup area used for the quote.",
+              "example": "IDNP9IDNC22IDND2064IDZ40394"
+            },
+            "destination_area_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "\\S",
+              "description": "Required destination area id (1-64 characters, must contain a non-whitespace character) obtained from `areas[].id` in a `get-areas` response. Identifies the Indonesian delivery area used for the quote.",
+              "example": "IDNP9IDNC22IDND2013IDZ40291"
+            },
+            "items": {
+              "description": "Optional package items to quote (array of 1-100 items). For REST GET send a URL-encoded JSON array string; for MCP send a JSON array. Omit to quote one default item (weight 1000 grams, height 1 cm, length 1 cm, width 1 cm). Each item may omit fields, which fall back to weight 1000, height 1, length 1, width 1; values are non-negative decimal strings or numbers in grams/cm.",
+              "example": "[{\"weight\":\"1000\",\"height\":\"1\",\"length\":\"1\",\"width\":\"1\"}]",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "weight": {
+                        "default": "1000",
+                        "description": "Package weight in grams as a non-negative decimal string or number. Defaults to 1000.",
+                        "example": "1000",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 32,
+                            "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        ]
+                      },
+                      "height": {
+                        "default": "1",
+                        "description": "Package height in centimeters as a non-negative decimal string or number. Defaults to 1.",
+                        "example": "1",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 32,
+                            "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        ]
+                      },
+                      "length": {
+                        "default": "1",
+                        "description": "Package length in centimeters as a non-negative decimal string or number. Defaults to 1.",
+                        "example": "1",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 32,
+                            "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        ]
+                      },
+                      "width": {
+                        "default": "1",
+                        "description": "Package width in centimeters as a non-negative decimal string or number. Defaults to 1.",
+                        "example": "1",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 32,
+                            "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "weight",
+                      "height",
+                      "length",
+                      "width"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "origin_area_id",
+            "destination_area_id"
+          ],
+          "additionalProperties": false,
+          "example": {
+            "origin_area_id": "IDNP9IDNC22IDND2064IDZ40394",
+            "destination_area_id": "IDNP9IDNC22IDND2013IDZ40291",
+            "items": "[{\"weight\":\"1000\",\"height\":\"1\",\"length\":\"1\",\"width\":\"1\"}]"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean",
+              "const": true
+            },
+            "object": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "code": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "origin": {
+              "type": "object",
+              "properties": {
+                "location_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "latitude": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "longitude": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "postal_code": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "country_name": {
+                  "type": "string"
+                },
+                "country_code": {
+                  "type": "string"
+                },
+                "administrative_division_level_1_name": {
+                  "type": "string"
+                },
+                "administrative_division_level_1_type": {
+                  "type": "string"
+                },
+                "administrative_division_level_2_name": {
+                  "type": "string"
+                },
+                "administrative_division_level_2_type": {
+                  "type": "string"
+                },
+                "administrative_division_level_3_name": {
+                  "type": "string"
+                },
+                "administrative_division_level_3_type": {
+                  "type": "string"
+                },
+                "administrative_division_level_4_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "administrative_division_level_4_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "location_id",
+                "latitude",
+                "longitude",
+                "postal_code",
+                "country_name",
+                "country_code",
+                "administrative_division_level_1_name",
+                "administrative_division_level_1_type",
+                "administrative_division_level_2_name",
+                "administrative_division_level_2_type",
+                "administrative_division_level_3_name",
+                "administrative_division_level_3_type",
+                "administrative_division_level_4_name",
+                "administrative_division_level_4_type",
+                "address"
+              ],
+              "additionalProperties": false
+            },
+            "stops": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "destination": {
+              "type": "object",
+              "properties": {
+                "location_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "latitude": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "longitude": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "postal_code": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "country_name": {
+                  "type": "string"
+                },
+                "country_code": {
+                  "type": "string"
+                },
+                "administrative_division_level_1_name": {
+                  "type": "string"
+                },
+                "administrative_division_level_1_type": {
+                  "type": "string"
+                },
+                "administrative_division_level_2_name": {
+                  "type": "string"
+                },
+                "administrative_division_level_2_type": {
+                  "type": "string"
+                },
+                "administrative_division_level_3_name": {
+                  "type": "string"
+                },
+                "administrative_division_level_3_type": {
+                  "type": "string"
+                },
+                "administrative_division_level_4_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "administrative_division_level_4_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "location_id",
+                "latitude",
+                "longitude",
+                "postal_code",
+                "country_name",
+                "country_code",
+                "administrative_division_level_1_name",
+                "administrative_division_level_1_type",
+                "administrative_division_level_2_name",
+                "administrative_division_level_2_type",
+                "administrative_division_level_3_name",
+                "administrative_division_level_3_type",
+                "administrative_division_level_4_name",
+                "administrative_division_level_4_type",
+                "address"
+              ],
+              "additionalProperties": false
+            },
+            "pricing": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "available_collection_method": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "available_for_cash_on_delivery": {
+                    "type": "boolean"
+                  },
+                  "available_for_proof_of_delivery": {
+                    "type": "boolean"
+                  },
+                  "available_for_instant_waybill_id": {
+                    "type": "boolean"
+                  },
+                  "available_for_insurance": {
+                    "type": "boolean"
+                  },
+                  "company": {
+                    "type": "string"
+                  },
+                  "courier_name": {
+                    "type": "string"
+                  },
+                  "courier_code": {
+                    "type": "string"
+                  },
+                  "courier_service_name": {
+                    "type": "string"
+                  },
+                  "courier_service_code": {
+                    "type": "string"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "duration": {
+                    "type": "string"
+                  },
+                  "shipment_duration_range": {
+                    "type": "string"
+                  },
+                  "shipment_duration_unit": {
+                    "type": "string"
+                  },
+                  "service_type": {
+                    "type": "string"
+                  },
+                  "shipping_type": {
+                    "type": "string"
+                  },
+                  "price": {
+                    "type": "number"
+                  },
+                  "shipping_fee": {
+                    "type": "number"
+                  },
+                  "shipping_fee_discount": {
+                    "type": "number"
+                  },
+                  "shipping_fee_surcharge": {
+                    "type": "number"
+                  },
+                  "insurance_fee": {
+                    "type": "number"
+                  },
+                  "cash_on_delivery_fee": {
+                    "type": "number"
+                  },
+                  "tax_lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  "type": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "available_collection_method",
+                  "available_for_cash_on_delivery",
+                  "available_for_proof_of_delivery",
+                  "available_for_instant_waybill_id",
+                  "available_for_insurance",
+                  "company",
+                  "courier_name",
+                  "courier_code",
+                  "courier_service_name",
+                  "courier_service_code",
+                  "currency",
+                  "description",
+                  "duration",
+                  "shipment_duration_range",
+                  "shipment_duration_unit",
+                  "service_type",
+                  "shipping_type",
+                  "price",
+                  "shipping_fee",
+                  "shipping_fee_discount",
+                  "shipping_fee_surcharge",
+                  "insurance_fee",
+                  "cash_on_delivery_fee",
+                  "tax_lines",
+                  "type"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "success",
+            "object",
+            "message",
+            "code",
+            "origin",
+            "stops",
+            "destination",
+            "pricing"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

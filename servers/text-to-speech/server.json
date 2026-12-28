@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.kagelogic/text-to-speech",
+  "title": "KageLogic Text to Speech",
+  "description": "List voices and languages, then turn text into speech audio ready to download.",
+  "version": "1.0.0",
+  "websiteUrl": "https://kagelogic.com/services/text-to-speech",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.kagelogic.com/mcp/text-to-speech",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "KageLogic API key as 'Bearer sk_...'; OAuth 2.1 login also works with this header.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "com.kagelogic": {
+        "docs": "https://kagelogic.com/services/text-to-speech",
+        "pricing": "prepaid credits"
+      }
+    }
+  }
+}
