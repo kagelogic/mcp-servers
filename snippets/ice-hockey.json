@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-27",
+  "events": [
+    {
+      "matchId": 73238750,
+      "seasonId": 142508,
+      "tournamentId": 125,
+      "uniqueTournamentId": 256,
+      "categoryId": 65,
+      "round": 33,
+      "roundName": "33",
+      "week": 52,
+      "kickoff": {
+        "uts": 1798381800,
+        "iso": "2026-12-27T14:30:00.000Z",
+        "timezone": "UTC",
+        "localTime": "14:30"
+      },
+      "status": {
+        "id": 100,
+        "name": "Ended",
+        "shortName": "END"
+      },
+      "matchStatus": "result",
+      "live": {
+        "minute": 60,
+        "playedSeconds": 3600,
+        "injuryTime": null,
+        "running": false,
+        "started": "1798381816",
+        "ended": "1798390277",
+        "remaining": "0"
+      },
+      "venueId": 5534,
+      "neutralGround": null,
+      "localDerby": false,
+      "distance": 100,
+      "postponed": false,
+      "cancelled": false,
+      "walkover": false,
+      "removed": false,
+      "toBeAnnounced": false,
+      "inLivescore": null,
+      "disqualified": null,
+      "retired": null,
+      "result": {
+        "home": 2,
+        "away": 6,
+        "winner": "away",
+        "period": null
+      },
+      "periods": {
+        "firstHalf": {
+          "home": 0,
+          "away": 3
+        },
+        "secondHalf": {
+          "home": 1,
+          "away": 2
+        },
+        "fullTime": {
+          "home": 2,
+          "away": 6
+        }
+      },
+      "teams": {
+        "home": {
+          "teamId": 21179,
+          "teamUid": 3919,
+          "name": "Graz",
+          "mediumName": "EC Graz 99Ers",
+          "abbr": "GRA",
+          "nickname": null,
+          "isCountry": false,
+          "hasLogo": true,
+          "virtual": false,
+          "country": null,
+          "score": 2,
+          "halftimeScore": 0,
+          "cards": null,
+          "manager": {
+            "managerId": null,
+            "name": null,
+            "fullName": null,
+            "birthDate": null,
+            "nationality": null
+          }
+        },
+        "away": {
+          "teamId": 21064,
+          "teamUid": 3922,
+          "name": "Klagenfurt",
+          "mediumName": "KAC Klagenfurt",
+          "abbr": "KAC",
+          "nickname": null,
+          "isCountry": false,
+          "hasLogo": true,
+          "virtual": false,
+          "country": null,
+          "score": 6,
+          "halftimeScore": 3,
+          "cards": null,
+          "manager": {
+            "managerId": null,
+            "name": null,
+            "fullName": null,
+            "birthDate": null,
+            "nationality": null
+          }
+        }
+      },
+      "cards": null,
+      "conditions": {
+        "weather": null,
+        "pitch": null,
+        "temperature": null,
+        "wind": null
+      },
+      "corners": null,
+      "firstGoal": null,
+      "lastGoal": null,
+      "form": null,
+      "tournament": {
+        "tournamentId": 125,
+        "uniqueTournamentId": 256,
+        "name": "ICE Hockey League",
+        "abbr": null,
+        "gender": "men",
+        "level": "1st level",
+        "levelOrder": 1,
+        "seasonType": "21",
+        "seasonTypeName": "Regular Season",
+        "seasonId": 142508,
+        "currentSeasonId": 142508,
+        "year": "26/27",
+        "isFriendly": false,
+        "isOutdated": false,
+        "roundByRound": true,
+        "country": null
+      },
+      "season": {
+        "seasonId": 142508,
+        "uniqueTournamentId": null,
+        "name": null,
+        "abbr": null,
+        "year": null,
+        "start": null,
+        "end": null,
+        "isFriendly": null,
+        "neutralGround": null,
+        "currentSeasonId": null,
+        "isCurrent": null,
+        "containsData": null,
+        "roundName": null
+      },
+      "category": {
+        "categoryId": 65,
+        "name": "Austria",
+        "country": {
+          "code2": "at",
+          "code3": "AUT",
+          "ioc": "AUT",
+          "name": "Austria",
+          "continent": "Europe"
+        }
+      },
+      "venue": null
+    }
+  ],
+  "availableDates": []
+}

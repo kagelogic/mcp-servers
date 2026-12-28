@@ -21,6 +21,30 @@ Football scores, fixtures, standings, squads and head-to-head stats, live for AI
 - **Try it:** `Show live football scores for today's matches.`
 - **Docs:** https://kagelogic.com/services/football
 
+<details><summary>Example response</summary>
+
+```json
+{
+  "date": "2026-12-24",
+  "events": [
+    {
+      "matchId": 72531748,
+      "seasonId": 143532,
+      "tournamentId": 280,
+      "uniqueTournamentId": 239,
+      "categoryId": 44,
+      "round": 15,
+      "roundName": "15",
+      "week": 52,
+      "kickoff": {
+        "uts": 1798056900,
+        "iso": "2026-12-23T20:15:00.000Z",
+        "timezone": "UTC",
+```
+
+Trimmed. Full sample: [`snippets/football.json`](snippets/football.json)
+</details>
+
 ### NBA & basketball stats API
 
 Basketball scores, fixtures, standings and match stats, live for AI agents.
@@ -29,6 +53,30 @@ Basketball scores, fixtures, standings and match stats, live for AI agents.
 - **MCP endpoint:** `https://api.kagelogic.com/mcp/basketball`
 - **Try it:** `Get tonight's NBA box scores by period.`
 - **Docs:** https://kagelogic.com/services/basketball
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "date": "2026-12-27",
+  "events": [
+    {
+      "matchId": 72016966,
+      "seasonId": 142578,
+      "tournamentId": 727,
+      "uniqueTournamentId": 1524,
+      "categoryId": 113,
+      "round": 14,
+      "roundName": "14",
+      "week": 52,
+      "kickoff": {
+        "uts": 1798344000,
+        "iso": "2026-12-27T04:00:00.000Z",
+        "timezone": "UTC",
+```
+
+Trimmed. Full sample: [`snippets/basketball.json`](snippets/basketball.json)
+</details>
 
 ### Tennis API (ATP/WTA/ITF)
 
@@ -39,6 +87,30 @@ Tennis scores, fixtures, standings and match stats, live for AI agents.
 - **Try it:** `Show the head-to-head record for these two players this season.`
 - **Docs:** https://kagelogic.com/services/tennis
 
+<details><summary>Example response</summary>
+
+```json
+{
+  "date": "2026-12-27",
+  "events": [
+    {
+      "matchId": 75396634,
+      "seasonId": 144812,
+      "tournamentId": 194938,
+      "uniqueTournamentId": 44567,
+      "categoryId": 79,
+      "round": 27,
+      "roundName": "Quarterfinals",
+      "week": 52,
+      "kickoff": {
+        "uts": 1798389000,
+        "iso": "2026-12-27T16:30:00.000Z",
+        "timezone": "UTC",
+```
+
+Trimmed. Full sample: [`snippets/tennis.json`](snippets/tennis.json)
+</details>
+
 ### MLB stats API
 
 Baseball scores, fixtures, standings and match stats, live for AI agents.
@@ -47,6 +119,30 @@ Baseball scores, fixtures, standings and match stats, live for AI agents.
 - **MCP endpoint:** `https://api.kagelogic.com/mcp/baseball`
 - **Try it:** `List MLB standings for the current season.`
 - **Docs:** https://kagelogic.com/services/baseball
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "date": "2026-12-27",
+  "events": [
+    {
+      "matchId": 73668800,
+      "seasonId": 145364,
+      "tournamentId": 15224,
+      "uniqueTournamentId": 14602,
+      "categoryId": 775,
+      "round": 6,
+      "roundName": "6",
+      "week": 52,
+      "kickoff": {
+        "uts": 1798345800,
+        "iso": "2026-12-27T04:30:00.000Z",
+        "timezone": "UTC",
+```
+
+Trimmed. Full sample: [`snippets/baseball.json`](snippets/baseball.json)
+</details>
 
 ### Ice hockey stats API
 
@@ -57,6 +153,30 @@ Ice hockey scores, fixtures, standings and match stats, live for AI agents.
 - **Try it:** `Show today's NHL fixtures and live scores.`
 - **Docs:** https://kagelogic.com/services/ice-hockey
 
+<details><summary>Example response</summary>
+
+```json
+{
+  "date": "2026-12-27",
+  "events": [
+    {
+      "matchId": 73238750,
+      "seasonId": 142508,
+      "tournamentId": 125,
+      "uniqueTournamentId": 256,
+      "categoryId": 65,
+      "round": 33,
+      "roundName": "33",
+      "week": 52,
+      "kickoff": {
+        "uts": 1798381800,
+        "iso": "2026-12-27T14:30:00.000Z",
+        "timezone": "UTC",
+```
+
+Trimmed. Full sample: [`snippets/ice-hockey.json`](snippets/ice-hockey.json)
+</details>
+
 ### Handball data API
 
 Handball scores, fixtures, standings and match stats, live for AI agents.
@@ -65,6 +185,30 @@ Handball scores, fixtures, standings and match stats, live for AI agents.
 - **MCP endpoint:** `https://api.kagelogic.com/mcp/handball`
 - **Try it:** `List this week's handball fixtures.`
 - **Docs:** https://kagelogic.com/services/handball
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "date": "2026-12-27",
+  "events": [
+    {
+      "matchId": 72903240,
+      "seasonId": 143732,
+      "tournamentId": 742,
+      "uniqueTournamentId": 245,
+      "categoryId": 53,
+      "round": 10,
+      "roundName": "10",
+      "week": 52,
+      "kickoff": {
+        "uts": 1798378200,
+        "iso": "2026-12-27T13:30:00.000Z",
+        "timezone": "UTC",
+```
+
+Trimmed. Full sample: [`snippets/handball.json`](snippets/handball.json)
+</details>
 
 ### Volleyball data API
 
@@ -75,6 +219,30 @@ Volleyball scores, fixtures, standings and match stats, live for AI agents.
 - **Try it:** `Show volleyball league standings and team form.`
 - **Docs:** https://kagelogic.com/services/volleyball
 
+<details><summary>Example response</summary>
+
+```json
+{
+  "date": "2026-12-27",
+  "events": [
+    {
+      "matchId": 74019348,
+      "seasonId": 144496,
+      "tournamentId": 850,
+      "uniqueTournamentId": 517,
+      "categoryId": 126,
+      "round": 12,
+      "roundName": "12",
+      "week": 52,
+      "kickoff": {
+        "uts": 1798390800,
+        "iso": "2026-12-27T17:00:00.000Z",
+        "timezone": "UTC",
+```
+
+Trimmed. Full sample: [`snippets/volleyball.json`](snippets/volleyball.json)
+</details>
+
 ### Stock photos & video API
 
 Search stock photos and videos by keyword and return preview-ready media details.
@@ -83,6 +251,30 @@ Search stock photos and videos by keyword and return preview-ready media details
 - **MCP endpoint:** `https://api.kagelogic.com/mcp/stock-photos-videos`
 - **Try it:** `Find five stock photos of a mountain sunrise.`
 - **Docs:** https://kagelogic.com/services/stock-photos-videos
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "photos": [
+    {
+      "id": "12377231",
+      "title": "A Green Trees in the Forest",
+      "description": "Dense greenery in a tranquil forest setting with tall trees and natural light.",
+      "width": 1965,
+      "height": 3488,
+      "aspect_ratio": 0.5633600917431193,
+      "preview_url": "https://images.pexels.com/photos/12377231/pexels-photo-12377231.jpeg?auto=compress&cs=tinysrgb&h=130",
+      "preview_kind": "image"
+    },
+    {
+      "id": "40016974",
+      "title": "Waterbuck Grazing in Cantabria Park",
+      "description": "Close-up of a waterbuck grazing in Cabárceno, Cantabria, Spain's scenic parkland.",
+```
+
+Trimmed. Full sample: [`snippets/stock-photos-videos.json`](snippets/stock-photos-videos.json)
+</details>
 
 ### SVG icon API
 
@@ -93,6 +285,30 @@ Search SVG icon collections and fetch sanitized vector markup for UI and design 
 - **Try it:** `Search SVG icons for cart and return the sanitized markup.`
 - **Docs:** https://kagelogic.com/services/stock-svg
 
+<details><summary>Example response</summary>
+
+```json
+{
+  "total": 1778,
+  "offset": 0,
+  "next_offset": 12,
+  "collections": [
+    {
+      "id": "7295",
+      "slug": "retro-dining-line-icons",
+      "description": "",
+      "icon_count": 37,
+      "license": "",
+      "license_owner": "叁叁sanh",
+      "license_link": "",
+      "preview": [
+        {
+          "id": "547925",
+```
+
+Trimmed. Full sample: [`snippets/stock-svg.json`](snippets/stock-svg.json)
+</details>
+
 ### Royalty-free music & SFX API
 
 Search stock music and sound effects and return audio details for media projects.
@@ -101,6 +317,30 @@ Search stock music and sound effects and return audio details for media projects
 - **MCP endpoint:** `https://api.kagelogic.com/mcp/stock-sfx-music`
 - **Try it:** `Find royalty-free background music loops for a product video.`
 - **Docs:** https://kagelogic.com/services/stock-sfx-music
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "query": "cinematic",
+  "offset": 0,
+  "limit": 20,
+  "next_offset": 20,
+  "items": [
+    {
+      "id": "102932",
+      "name": "Cinematic Tension Swell 10",
+      "duration_seconds": 18,
+      "bpm": null,
+      "moods": [],
+      "genres": [],
+      "source": "storyblock",
+      "thumbnail_url": "https://images.unsplash.com/photo-1468231300737-ecd13d75ce6f?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=200&fit=max&ixid=eyJhcHBfaWQiOjE2MDg4OH0"
+    },
+```
+
+Trimmed. Full sample: [`snippets/stock-sfx-music.json`](snippets/stock-sfx-music.json)
+</details>
 
 ### Text-to-speech API
 
@@ -111,6 +351,30 @@ List voices and languages, then turn text into speech audio ready to download.
 - **Try it:** `Generate an MP3 voiceover for this paragraph in English.`
 - **Docs:** https://kagelogic.com/services/text-to-speech
 
+<details><summary>Example response</summary>
+
+```json
+{
+  "language_code": "en-US",
+  "language": "English",
+  "country": "United States",
+  "country_code": "US",
+  "voices": [
+    {
+      "id": "v1_38332570f4dc",
+      "name": "Mary",
+      "gender": "female",
+      "quality": "hd"
+    },
+    {
+      "id": "v1_ed2d9fd98736",
+      "name": "James",
+      "gender": "male",
+```
+
+Trimmed. Full sample: [`snippets/text-to-speech.json`](snippets/text-to-speech.json)
+</details>
+
 ### YouTube transcript API
 
 Fetch YouTube transcripts in available languages, with timed caption segments.
@@ -119,6 +383,30 @@ Fetch YouTube transcripts in available languages, with timed caption segments.
 - **MCP endpoint:** `https://api.kagelogic.com/mcp/youtube-transcripts`
 - **Try it:** `Fetch the English transcript for this YouTube video.`
 - **Docs:** https://kagelogic.com/services/youtube-transcripts
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "videoId": "dQw4w9WgXcQ",
+  "language": "English",
+  "languageCode": "en",
+  "isGenerated": false,
+  "isTranslated": false,
+  "translationOf": null,
+  "snippets": [
+    {
+      "text": "[♪♪♪]",
+      "start": 1.36,
+      "duration": 1.68
+    },
+    {
+      "text": "♪ We&#39;re no strangers to love ♪",
+      "start": 18.64,
+```
+
+Trimmed. Full sample: [`snippets/youtube-transcripts.json`](snippets/youtube-transcripts.json)
+</details>
 
 ### App store reviews API
 
@@ -129,6 +417,30 @@ Read App Store and Google Play reviews to spot complaints and recurring issues.
 - **Try it:** `Pull the latest twenty App Store reviews for this app.`
 - **Docs:** https://kagelogic.com/services/app-reviews
 
+<details><summary>Example response</summary>
+
+```json
+{
+  "reviews": [
+    {
+      "id": "f3f4aa4f-7e96-462b-a3a8-be8fdf55c49e",
+      "userName": "Ayub Rahmanda",
+      "userImage": "https://play-lh.googleusercontent.com/a-/ALV-UjVrWwWGEZZKhRe...",
+      "date": "2026-12-27T11:50:28.790Z",
+      "score": 1,
+      "scoreText": "1",
+      "url": "https://play.google.com/store/apps/details?id=id.bmri.livin&...",
+      "title": null,
+      "text": "cacat aplikasinya, sering stuck, terutama waktu buka rekenin...",
+      "replyDate": "2026-12-27T11:57:55.562Z",
+      "replyText": "Halo Sahabat @Ayub Rahmanda, mohon maaf atas ketidaknyamanan...",
+      "version": "3.10.0",
+      "thumbsUp": 0,
+```
+
+Trimmed. Full sample: [`snippets/app-reviews.json`](snippets/app-reviews.json)
+</details>
+
 ### Tourist places & destinations API
 
 Search travel listings and places, with details, reviews, amenities and media.
@@ -137,6 +449,30 @@ Search travel listings and places, with details, reviews, amenities and media.
 - **MCP endpoint:** `https://api.kagelogic.com/mcp/travel-places`
 - **Try it:** `Find tourist places near this city with details.`
 - **Docs:** https://kagelogic.com/services/travel-places
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "suggestions": [
+    {
+      "title": "Bandung",
+      "subtitle": "Java, Indonesia",
+      "geo_id": 297704,
+      "content_id": null,
+      "content_type": "geo"
+    },
+    {
+      "title": "bandung things to do",
+      "subtitle": "Java, Indonesia",
+      "geo_id": 297704,
+      "content_id": null,
+      "content_type": "attraction"
+    }
+```
+
+Trimmed. Full sample: [`snippets/travel-places.json`](snippets/travel-places.json)
+</details>
 
 
 ## Regional: shipping (Ongkir)
@@ -151,6 +487,30 @@ Indonesian shipping areas and courier rates by weight and destination.
 - **MCP endpoint:** `https://api.kagelogic.com/mcp/ongkir`
 - **Try it:** `Calculate JNE shipping rates from Bandung to Jakarta for 1 kg.`
 - **Docs:** https://kagelogic.com/services/ongkir
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "success": true,
+  "areas": [
+    {
+      "id": "IDNP9IDNC22IDND2013IDZ40291",
+      "name": "Antapani (Cicadas), Bandung, Jawa Barat. 40291",
+      "country_name": "Indonesia",
+      "country_code": "ID",
+      "administrative_division_level_1_name": "Jawa Barat",
+      "administrative_division_level_1_type": "province",
+      "administrative_division_level_2_name": "Bandung",
+      "administrative_division_level_2_type": "city",
+      "administrative_division_level_3_name": "Antapani (Cicadas)",
+      "administrative_division_level_3_type": "district",
+      "postal_code": 40291
+    }
+```
+
+Trimmed. Full sample: [`snippets/ongkir.json`](snippets/ongkir.json)
+</details>
 
 
 ## Quickstart

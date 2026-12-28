@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-27",
+  "events": [
+    {
+      "matchId": 72016966,
+      "seasonId": 142578,
+      "tournamentId": 727,
+      "uniqueTournamentId": 1524,
+      "categoryId": 113,
+      "round": 14,
+      "roundName": "14",
+      "week": 52,
+      "kickoff": {
+        "uts": 1798344000,
+        "iso": "2026-12-27T04:00:00.000Z",
+        "timezone": "UTC",
+        "localTime": "04:00"
+      },
+      "status": {
+        "id": 100,
+        "name": "Ended",
+        "shortName": "END"
+      },
+      "matchStatus": "result",
+      "live": {
+        "minute": 40,
+        "playedSeconds": 2400,
+        "injuryTime": null,
+        "running": false,
+        "started": "1798344383",
+        "ended": "1798350164",
+        "remaining": "0"
+      },
+      "venueId": 35032,
+      "neutralGround": null,
+      "localDerby": false,
+      "distance": 2173,
+      "postponed": false,
+      "cancelled": false,
+      "walkover": false,
+      "removed": false,
+      "toBeAnnounced": false,
+      "inLivescore": null,
+      "disqualified": null,
+      "retired": null,
+      "result": {
+        "home": 105,
+        "away": 94,
+        "winner": "home",
+        "period": null
+      },
+      "periods": {
+        "firstHalf": {
+          "home": 32,
+          "away": 25
+        },
+        "secondHalf": {
+          "home": 27,
+          "away": 19
+        },
+        "fullTime": {
+          "home": 105,
+          "away": 94
+        }
+      },
+      "teams": {
+        "home": {
+          "teamId": 131549,
+          "teamUid": 3613,
+          "name": "Illawarra Hawks",
+          "mediumName": "Illawarra Hawks",
+          "abbr": "ILLA",
+          "nickname": null,
+          "isCountry": false,
+          "hasLogo": true,
+          "virtual": false,
+          "country": null,
+          "score": 105,
+          "halftimeScore": 32,
+          "cards": null,
+          "manager": {
+            "managerId": null,
+            "name": null,
+            "fullName": null,
+            "birthDate": null,
+            "nationality": null
+          }
+        },
+        "away": {
+          "teamId": 267459,
+          "teamUid": 122090,
+          "name": "New Zealand Breakers",
+          "mediumName": "New Zealand Breakers",
+          "abbr": "NZB",
+          "nickname": null,
+          "isCountry": false,
+          "hasLogo": true,
+          "virtual": false,
+          "country": null,
+          "score": 94,
+          "halftimeScore": 25,
+          "cards": null,
+          "manager": {
+            "managerId": null,
+            "name": null,
+            "fullName": null,
+            "birthDate": null,
+            "nationality": null
+          }
+        }
+      },
+      "cards": null,
+      "conditions": {
+        "weather": null,
+        "pitch": null,
+        "temperature": null,
+        "wind": null
+      },
+      "corners": null,
+      "firstGoal": null,
+      "lastGoal": null,
+      "form": null,
+      "tournament": {
+        "tournamentId": 727,
+        "uniqueTournamentId": 1524,
+        "name": "NBL",
+        "abbr": null,
+        "gender": "men",
+        "level": "1st level",
+        "levelOrder": 1,
+        "seasonType": "21",
+        "seasonTypeName": "Regular Season",
+        "seasonId": 142578,
+        "currentSeasonId": 142578,
+        "year": "26/27",
+        "isFriendly": false,
+        "isOutdated": false,
+        "roundByRound": true,
+        "country": null
+      },
+      "season": {
+        "seasonId": 142578,
+        "uniqueTournamentId": null,
+        "name": null,
+        "abbr": null,
+        "year": null,
+        "start": null,
+        "end": null,
+        "isFriendly": null,
+        "neutralGround": null,
+        "currentSeasonId": null,
+        "isCurrent": null,
+        "containsData": null,
+        "roundName": null
+      },
+      "category": {
+        "categoryId": 113,
+        "name": "Australia",
+        "country": {
+          "code2": "au",
+          "code3": "AUS",
+          "ioc": "AUS",
+          "name": "Australia",
+          "continent": "Oceania"
+        }
+      },
+      "venue": null
+    }
+  ],
+  "availableDates": []
+}

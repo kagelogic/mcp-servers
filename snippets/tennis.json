@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-27",
+  "events": [
+    {
+      "matchId": 75396634,
+      "seasonId": 144812,
+      "tournamentId": 194938,
+      "uniqueTournamentId": 44567,
+      "categoryId": 79,
+      "round": 27,
+      "roundName": "Quarterfinals",
+      "week": 52,
+      "kickoff": {
+        "uts": 1798389000,
+        "iso": "2026-12-27T16:30:00.000Z",
+        "timezone": "UTC",
+        "localTime": "16:30"
+      },
+      "status": {
+        "id": 70,
+        "name": "Cancelled",
+        "shortName": "CAN"
+      },
+      "matchStatus": "result",
+      "live": null,
+      "venueId": 84714,
+      "neutralGround": null,
+      "localDerby": false,
+      "distance": null,
+      "postponed": false,
+      "cancelled": true,
+      "walkover": false,
+      "removed": false,
+      "toBeAnnounced": true,
+      "inLivescore": null,
+      "disqualified": null,
+      "retired": null,
+      "result": {
+        "home": null,
+        "away": null,
+        "winner": null,
+        "period": null
+      },
+      "periods": null,
+      "teams": {
+        "home": {
+          "teamId": 20145793,
+          "teamUid": 891669,
+          "name": "Tien, Learner",
+          "mediumName": "Tien, Learner",
+          "abbr": "TIE",
+          "nickname": null,
+          "isCountry": false,
+          "hasLogo": false,
+          "virtual": false,
+          "country": {
+            "code2": "us",
+            "code3": "USA",
+            "ioc": "USA",
+            "name": "USA",
+            "continent": "North America"
+          },
+          "score": null,
+          "halftimeScore": null,
+          "cards": null,
+          "manager": {
+            "managerId": null,
+            "name": null,
+            "fullName": null,
+            "birthDate": null,
+            "nationality": null
+          }
+        },
+        "away": {
+          "teamId": 7974493,
+          "teamUid": 214182,
+          "name": "de Minaur, Alex",
+          "mediumName": "de Minaur, Alex",
+          "abbr": "DE",
+          "nickname": null,
+          "isCountry": false,
+          "hasLogo": false,
+          "virtual": false,
+          "country": {
+            "code2": "au",
+            "code3": "AUS",
+            "ioc": "AUS",
+            "name": "Australia",
+            "continent": "Oceania"
+          },
+          "score": null,
+          "halftimeScore": null,
+          "cards": null,
+          "manager": {
+            "managerId": null,
+            "name": null,
+            "fullName": null,
+            "birthDate": null,
+            "nationality": null
+          }
+        }
+      },
+      "cards": null,
+      "conditions": {
+        "weather": null,
+        "pitch": null,
+        "temperature": null,
+        "wind": null
+      },
+      "corners": null,
+      "firstGoal": null,
+      "lastGoal": null,
+      "form": null,
+      "tournament": {
+        "tournamentId": 194938,
+        "uniqueTournamentId": 44567,
+        "name": "Six Kings Slam",
+        "abbr": null,
+        "gender": "men",
+        "level": null,
+        "levelOrder": null,
+        "seasonType": "26",
+        "seasonTypeName": "Stage 1 Playoff",
+        "seasonId": 144812,
+        "currentSeasonId": 144812,
+        "year": "2026",
+        "isFriendly": false,
+        "isOutdated": false,
+        "roundByRound": false,
+        "country": null
+      },
+      "season": {
+        "seasonId": 144812,
+        "uniqueTournamentId": null,
+        "name": null,
+        "abbr": null,
+        "year": null,
+        "start": null,
+        "end": null,
+        "isFriendly": null,
+        "neutralGround": null,
+        "currentSeasonId": null,
+        "isCurrent": null,
+        "containsData": null,
+        "roundName": null
+      },
+      "category": {
+        "categoryId": 79,
+        "name": "Exhibition",
+        "country": null
+      },
+      "venue": null
+    }
+  ],
+  "availableDates": []
+}

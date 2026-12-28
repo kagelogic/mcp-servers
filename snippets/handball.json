@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-27",
+  "events": [
+    {
+      "matchId": 72903240,
+      "seasonId": 143732,
+      "tournamentId": 742,
+      "uniqueTournamentId": 245,
+      "categoryId": 53,
+      "round": 10,
+      "roundName": "10",
+      "week": 52,
+      "kickoff": {
+        "uts": 1798378200,
+        "iso": "2026-12-27T13:30:00.000Z",
+        "timezone": "UTC",
+        "localTime": "13:30"
+      },
+      "status": {
+        "id": 100,
+        "name": "Ended",
+        "shortName": "END"
+      },
+      "matchStatus": "result",
+      "live": {
+        "minute": 60,
+        "playedSeconds": 3600,
+        "injuryTime": null,
+        "running": false,
+        "started": "1798378257",
+        "ended": "1798383585",
+        "remaining": "0"
+      },
+      "venueId": 7080,
+      "neutralGround": null,
+      "localDerby": false,
+      "distance": 519,
+      "postponed": false,
+      "cancelled": false,
+      "walkover": false,
+      "removed": false,
+      "toBeAnnounced": false,
+      "inLivescore": null,
+      "disqualified": null,
+      "retired": null,
+      "result": {
+        "home": 33,
+        "away": 31,
+        "winner": "home",
+        "period": null
+      },
+      "periods": {
+        "firstHalf": {
+          "home": 16,
+          "away": 15
+        },
+        "secondHalf": {
+          "home": 17,
+          "away": 16
+        },
+        "fullTime": {
+          "home": 33,
+          "away": 31
+        }
+      },
+      "teams": {
+        "home": {
+          "teamId": 6225796,
+          "teamUid": 6562,
+          "name": "Metzingen",
+          "mediumName": "TuS Metzingen",
+          "abbr": "MET",
+          "nickname": null,
+          "isCountry": false,
+          "hasLogo": true,
+          "virtual": false,
+          "country": null,
+          "score": 33,
+          "halftimeScore": 16,
+          "cards": null,
+          "manager": {
+            "managerId": null,
+            "name": null,
+            "fullName": null,
+            "birthDate": null,
+            "nationality": null
+          }
+        },
+        "away": {
+          "teamId": 132396,
+          "teamUid": 4018,
+          "name": "Oldenburg",
+          "mediumName": "VfL Oldenburg",
+          "abbr": "OLD",
+          "nickname": null,
+          "isCountry": false,
+          "hasLogo": true,
+          "virtual": false,
+          "country": null,
+          "score": 31,
+          "halftimeScore": 15,
+          "cards": null,
+          "manager": {
+            "managerId": null,
+            "name": null,
+            "fullName": null,
+            "birthDate": null,
+            "nationality": null
+          }
+        }
+      },
+      "cards": null,
+      "conditions": {
+        "weather": null,
+        "pitch": null,
+        "temperature": null,
+        "wind": null
+      },
+      "corners": null,
+      "firstGoal": null,
+      "lastGoal": null,
+      "form": null,
+      "tournament": {
+        "tournamentId": 742,
+        "uniqueTournamentId": 245,
+        "name": "Bundesliga, Women",
+        "abbr": null,
+        "gender": "women",
+        "level": "3rd level",
+        "levelOrder": 3,
+        "seasonType": "21",
+        "seasonTypeName": "Regular Season",
+        "seasonId": 143732,
+        "currentSeasonId": 143732,
+        "year": "26/27",
+        "isFriendly": false,
+        "isOutdated": false,
+        "roundByRound": true,
+        "country": null
+      },
+      "season": {
+        "seasonId": 143732,
+        "uniqueTournamentId": null,
+        "name": null,
+        "abbr": null,
+        "year": null,
+        "start": null,
+        "end": null,
+        "isFriendly": null,
+        "neutralGround": null,
+        "currentSeasonId": null,
+        "isCurrent": null,
+        "containsData": null,
+        "roundName": null
+      },
+      "category": {
+        "categoryId": 53,
+        "name": "Germany",
+        "country": {
+          "code2": "de",
+          "code3": "DEU",
+          "ioc": "GER",
+          "name": "Germany",
+          "continent": "Europe"
+        }
+      },
+      "venue": null
+    }
+  ],
+  "availableDates": []
+}

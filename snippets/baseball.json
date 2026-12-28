@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-27",
+  "events": [
+    {
+      "matchId": 73668800,
+      "seasonId": 145364,
+      "tournamentId": 15224,
+      "uniqueTournamentId": 14602,
+      "categoryId": 775,
+      "round": 6,
+      "roundName": "6",
+      "week": 52,
+      "kickoff": {
+        "uts": 1798345800,
+        "iso": "2026-12-27T04:30:00.000Z",
+        "timezone": "UTC",
+        "localTime": "04:30"
+      },
+      "status": {
+        "id": 100,
+        "name": "Ended",
+        "shortName": "END"
+      },
+      "matchStatus": "result",
+      "live": {
+        "minute": null,
+        "playedSeconds": null,
+        "injuryTime": null,
+        "running": false,
+        "started": null,
+        "ended": "1798353805",
+        "remaining": null
+      },
+      "venueId": 49013,
+      "neutralGround": null,
+      "localDerby": false,
+      "distance": 735,
+      "postponed": false,
+      "cancelled": false,
+      "walkover": false,
+      "removed": false,
+      "toBeAnnounced": false,
+      "inLivescore": null,
+      "disqualified": null,
+      "retired": null,
+      "result": {
+        "home": 9,
+        "away": 3,
+        "winner": "home",
+        "period": null
+      },
+      "periods": {
+        "firstHalf": {
+          "home": 0,
+          "away": 2
+        },
+        "secondHalf": {
+          "home": 0,
+          "away": 0
+        },
+        "fullTime": {
+          "home": 9,
+          "away": 3
+        }
+      },
+      "teams": {
+        "home": {
+          "teamId": 5951618,
+          "teamUid": 299842,
+          "name": "Brisbane Bandits",
+          "mediumName": "Brisbane Bandits",
+          "abbr": "BRB",
+          "nickname": null,
+          "isCountry": false,
+          "hasLogo": true,
+          "virtual": false,
+          "country": null,
+          "score": 9,
+          "halftimeScore": 0,
+          "cards": null,
+          "manager": {
+            "managerId": null,
+            "name": null,
+            "fullName": null,
+            "birthDate": null,
+            "nationality": null
+          }
+        },
+        "away": {
+          "teamId": 5951621,
+          "teamUid": 299230,
+          "name": "Sydney Blue Sox",
+          "mediumName": "Sydney Blue Sox",
+          "abbr": "SBS",
+          "nickname": null,
+          "isCountry": false,
+          "hasLogo": true,
+          "virtual": false,
+          "country": null,
+          "score": 3,
+          "halftimeScore": 2,
+          "cards": null,
+          "manager": {
+            "managerId": null,
+            "name": null,
+            "fullName": null,
+            "birthDate": null,
+            "nationality": null
+          }
+        }
+      },
+      "cards": null,
+      "conditions": {
+        "weather": null,
+        "pitch": null,
+        "temperature": null,
+        "wind": null
+      },
+      "corners": null,
+      "firstGoal": null,
+      "lastGoal": null,
+      "form": null,
+      "tournament": {
+        "tournamentId": 15224,
+        "uniqueTournamentId": 14602,
+        "name": "ABL",
+        "abbr": null,
+        "gender": "men",
+        "level": "1st level",
+        "levelOrder": 1,
+        "seasonType": "21",
+        "seasonTypeName": "Regular Season",
+        "seasonId": 145364,
+        "currentSeasonId": 145364,
+        "year": "26/27",
+        "isFriendly": false,
+        "isOutdated": false,
+        "roundByRound": true,
+        "country": null
+      },
+      "season": {
+        "seasonId": 145364,
+        "uniqueTournamentId": null,
+        "name": null,
+        "abbr": null,
+        "year": null,
+        "start": null,
+        "end": null,
+        "isFriendly": null,
+        "neutralGround": null,
+        "currentSeasonId": null,
+        "isCurrent": null,
+        "containsData": null,
+        "roundName": null
+      },
+      "category": {
+        "categoryId": 775,
+        "name": "Australia",
+        "country": {
+          "code2": "au",
+          "code3": "AUS",
+          "ioc": "AUS",
+          "name": "Australia",
+          "continent": "Oceania"
+        }
+      },
+      "venue": null
+    }
+  ],
+  "availableDates": []
+}

@@ -1,0 +1,33 @@
+{
+  "query": "cinematic",
+  "offset": 0,
+  "limit": 20,
+  "next_offset": 20,
+  "items": [
+    {
+      "id": "102932",
+      "name": "Cinematic Tension Swell 10",
+      "duration_seconds": 18,
+      "bpm": null,
+      "moods": [],
+      "genres": [],
+      "source": "storyblock",
+      "thumbnail_url": "https://images.unsplash.com/photo-1468231300737-ecd13d75ce6f?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=200&fit=max&ixid=eyJhcHBfaWQiOjE2MDg4OH0"
+    },
+    {
+      "id": "190944",
+      "name": "Epic And Emotion Short Version",
+      "duration_seconds": 89,
+      "bpm": 187,
+      "moods": [
+        "Epic",
+        "Inspiring"
+      ],
+      "genres": [
+        "Cinematic"
+      ],
+      "source": "storyblock",
+      "thumbnail_url": "https://images.unsplash.com/photo-1582703403975-51b44b5cae3a?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=200&fit=max&ixid=eyJhcHBfaWQiOjE2MDg4OH0"
+    }
+  ]
+}

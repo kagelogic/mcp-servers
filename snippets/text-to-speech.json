@@ -1,0 +1,20 @@
+{
+  "language_code": "en-US",
+  "language": "English",
+  "country": "United States",
+  "country_code": "US",
+  "voices": [
+    {
+      "id": "v1_38332570f4dc",
+      "name": "Mary",
+      "gender": "female",
+      "quality": "hd"
+    },
+    {
+      "id": "v1_ed2d9fd98736",
+      "name": "James",
+      "gender": "male",
+      "quality": "hd"
+    }
+  ]
+}

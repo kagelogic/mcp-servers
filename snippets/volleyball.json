@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-27",
+  "events": [
+    {
+      "matchId": 74019348,
+      "seasonId": 144496,
+      "tournamentId": 850,
+      "uniqueTournamentId": 517,
+      "categoryId": 126,
+      "round": 12,
+      "roundName": "12",
+      "week": 52,
+      "kickoff": {
+        "uts": 1798390800,
+        "iso": "2026-12-27T17:00:00.000Z",
+        "timezone": "UTC",
+        "localTime": "17:00"
+      },
+      "status": {
+        "id": 100,
+        "name": "Ended",
+        "shortName": "END"
+      },
+      "matchStatus": "result",
+      "live": {
+        "minute": 80,
+        "playedSeconds": 4756,
+        "injuryTime": null,
+        "running": false,
+        "started": "1798390862",
+        "ended": "1798395934",
+        "remaining": "0"
+      },
+      "venueId": 47893,
+      "neutralGround": null,
+      "localDerby": true,
+      "distance": 17,
+      "postponed": false,
+      "cancelled": false,
+      "walkover": false,
+      "removed": false,
+      "toBeAnnounced": false,
+      "inLivescore": null,
+      "disqualified": null,
+      "retired": null,
+      "result": {
+        "home": 3,
+        "away": 0,
+        "winner": "home",
+        "period": null
+      },
+      "periods": {
+        "firstHalf": {
+          "home": 25,
+          "away": 23
+        },
+        "secondHalf": {
+          "home": 25,
+          "away": 18
+        },
+        "fullTime": {
+          "home": 3,
+          "away": 0
+        }
+      },
+      "teams": {
+        "home": {
+          "teamId": 7405915,
+          "teamUid": 116356,
+          "name": "Power Milano",
+          "mediumName": "Power Volley Milano",
+          "abbr": "POM",
+          "nickname": null,
+          "isCountry": false,
+          "hasLogo": true,
+          "virtual": false,
+          "country": null,
+          "score": 3,
+          "halftimeScore": 25,
+          "cards": null,
+          "manager": {
+            "managerId": null,
+            "name": null,
+            "fullName": null,
+            "birthDate": null,
+            "nationality": null
+          }
+        },
+        "away": {
+          "teamId": 7405925,
+          "teamUid": 116354,
+          "name": "Monza",
+          "mediumName": "VV Monza",
+          "abbr": "VVM",
+          "nickname": null,
+          "isCountry": false,
+          "hasLogo": true,
+          "virtual": false,
+          "country": null,
+          "score": 0,
+          "halftimeScore": 23,
+          "cards": null,
+          "manager": {
+            "managerId": null,
+            "name": null,
+            "fullName": null,
+            "birthDate": null,
+            "nationality": null
+          }
+        }
+      },
+      "cards": null,
+      "conditions": {
+        "weather": null,
+        "pitch": null,
+        "temperature": null,
+        "wind": null
+      },
+      "corners": null,
+      "firstGoal": null,
+      "lastGoal": null,
+      "form": null,
+      "tournament": {
+        "tournamentId": 850,
+        "uniqueTournamentId": 517,
+        "name": "SuperLega",
+        "abbr": null,
+        "gender": "men",
+        "level": "1st level",
+        "levelOrder": 1,
+        "seasonType": "21",
+        "seasonTypeName": "Regular Season",
+        "seasonId": 144496,
+        "currentSeasonId": 144496,
+        "year": "26/27",
+        "isFriendly": false,
+        "isOutdated": false,
+        "roundByRound": true,
+        "country": null
+      },
+      "season": {
+        "seasonId": 144496,
+        "uniqueTournamentId": null,
+        "name": null,
+        "abbr": null,
+        "year": null,
+        "start": null,
+        "end": null,
+        "isFriendly": null,
+        "neutralGround": null,
+        "currentSeasonId": null,
+        "isCurrent": null,
+        "containsData": null,
+        "roundName": null
+      },
+      "category": {
+        "categoryId": 126,
+        "name": "Italy",
+        "country": {
+          "code2": "it",
+          "code3": "ITA",
+          "ioc": "ITA",
+          "name": "Italy",
+          "continent": "Europe"
+        }
+      },
+      "venue": null
+    }
+  ],
+  "availableDates": []
+}

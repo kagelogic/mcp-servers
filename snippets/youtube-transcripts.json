@@ -1,0 +1,56 @@
+{
+  "videoId": "dQw4w9WgXcQ",
+  "language": "English",
+  "languageCode": "en",
+  "isGenerated": false,
+  "isTranslated": false,
+  "translationOf": null,
+  "snippets": [
+    {
+      "text": "[♪♪♪]",
+      "start": 1.36,
+      "duration": 1.68
+    },
+    {
+      "text": "♪ We&#39;re no strangers to love ♪",
+      "start": 18.64,
+      "duration": 3.24
+    }
+  ],
+  "snippetCount": 61,
+  "truncated": false,
+  "availableLanguages": [
+    {
+      "language": "English",
+      "languageCode": "en",
+      "isGenerated": false,
+      "isTranslatable": true,
+      "translationLanguages": [
+        {
+          "language": "Arabic",
+          "languageCode": "ar"
+        },
+        {
+          "language": "Chinese (Traditional)",
+          "languageCode": "zh-Hant"
+        }
+      ]
+    },
+    {
+      "language": "English (auto-generated)",
+      "languageCode": "en",
+      "isGenerated": true,
+      "isTranslatable": true,
+      "translationLanguages": [
+        {
+          "language": "Arabic",
+          "languageCode": "ar"
+        },
+        {
+          "language": "Chinese (Traditional)",
+          "languageCode": "zh-Hant"
+        }
+      ]
+    }
+  ]
+}

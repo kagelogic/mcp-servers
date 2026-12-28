@@ -1,0 +1,21 @@
+{
+  "reviews": [
+    {
+      "id": "f3f4aa4f-7e96-462b-a3a8-be8fdf55c49e",
+      "userName": "Ayub Rahmanda",
+      "userImage": "https://play-lh.googleusercontent.com/a-/ALV-UjVrWwWGEZZKhRe...",
+      "date": "2026-12-27T11:50:28.790Z",
+      "score": 1,
+      "scoreText": "1",
+      "url": "https://play.google.com/store/apps/details?id=id.bmri.livin&...",
+      "title": null,
+      "text": "cacat aplikasinya, sering stuck, terutama waktu buka rekenin...",
+      "replyDate": "2026-12-27T11:57:55.562Z",
+      "replyText": "Halo Sahabat @Ayub Rahmanda, mohon maaf atas ketidaknyamanan...",
+      "version": "3.10.0",
+      "thumbsUp": 0,
+      "criterias": []
+    }
+  ],
+  "nextPaginationToken": "CsgBIr8BAVpdaeeGru1E8k5vXk2XtD1kQhI6TtJdMWtbh-4KSAGCYyW2xQow..."
+}

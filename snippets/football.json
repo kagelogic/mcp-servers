@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-24",
+  "events": [
+    {
+      "matchId": 72531748,
+      "seasonId": 143532,
+      "tournamentId": 280,
+      "uniqueTournamentId": 239,
+      "categoryId": 44,
+      "round": 15,
+      "roundName": "15",
+      "week": 52,
+      "kickoff": {
+        "uts": 1798056900,
+        "iso": "2026-12-23T20:15:00.000Z",
+        "timezone": "UTC",
+        "localTime": "20:15"
+      },
+      "status": {
+        "id": 100,
+        "name": "Ended",
+        "shortName": "END"
+      },
+      "matchStatus": "result",
+      "live": {
+        "minute": 98,
+        "playedSeconds": 5836,
+        "injuryTime": null,
+        "running": false,
+        "started": "1798056985",
+        "ended": "1798063995",
+        "remaining": null
+      },
+      "venueId": 8243,
+      "neutralGround": null,
+      "localDerby": false,
+      "distance": 226,
+      "postponed": false,
+      "cancelled": false,
+      "walkover": false,
+      "removed": false,
+      "toBeAnnounced": false,
+      "inLivescore": null,
+      "disqualified": null,
+      "retired": null,
+      "result": {
+        "home": 2,
+        "away": 2,
+        "winner": null,
+        "period": null
+      },
+      "periods": {
+        "firstHalf": {
+          "home": 1,
+          "away": 1
+        },
+        "secondHalf": {
+          "home": 1,
+          "away": 1
+        },
+        "fullTime": {
+          "home": 2,
+          "away": 2
+        }
+      },
+      "teams": {
+        "home": {
+          "teamId": 6269676,
+          "teamUid": 38396,
+          "name": "Tondela",
+          "mediumName": "CD Tondela",
+          "abbr": "TON",
+          "nickname": null,
+          "isCountry": false,
+          "hasLogo": true,
+          "virtual": false,
+          "country": null,
+          "score": 2,
+          "halftimeScore": 1,
+          "cards": {
+            "yellow": 4,
+            "red": 0,
+            "yellowRed": null
+          },
+          "manager": {
+            "managerId": null,
+            "name": null,
+            "fullName": null,
+            "birthDate": null,
+            "nationality": null
+          }
+        },
+        "away": {
+          "teamId": 6269675,
+          "teamUid": 74465,
+          "name": "Benfica B",
+          "mediumName": "SL Benfica B",
+          "abbr": "BEN",
+          "nickname": null,
+          "isCountry": false,
+          "hasLogo": true,
+          "virtual": false,
+          "country": null,
+          "score": 2,
+          "halftimeScore": 1,
+          "cards": {
+            "yellow": 3,
+            "red": 0,
+            "yellowRed": null
+          },
+          "manager": {
+            "managerId": null,
+            "name": null,
+            "fullName": null,
+            "birthDate": null,
+            "nationality": null
+          }
+        }
+      },
+      "cards": {
+        "home": {
+          "yellow": 4,
+          "red": 0
+        },
+        "away": {
+          "yellow": 3,
+          "red": 0
+        }
+      },
+      "conditions": {
+        "weather": {
+          "code": 1,
+          "label": "Good / Clear"
+        },
+        "pitch": {
+          "code": 1,
+          "label": "Good"
+        },
+        "temperature": null,
+        "wind": null
+      },
+      "corners": null,
+      "firstGoal": null,
+      "lastGoal": null,
+      "form": null,
+      "tournament": null,
+      "season": null,
+      "category": null,
+      "venue": null
+    }
+  ],
+  "availableDates": [
+    "2026-06-30"
+  ]
+}

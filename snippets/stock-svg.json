@@ -1,0 +1,45 @@
+{
+  "total": 1778,
+  "offset": 0,
+  "next_offset": 12,
+  "collections": [
+    {
+      "id": "7295",
+      "slug": "retro-dining-line-icons",
+      "description": "",
+      "icon_count": 37,
+      "license": "",
+      "license_owner": "叁叁sanh",
+      "license_link": "",
+      "preview": [
+        {
+          "id": "547925",
+          "title": "cash-money"
+        },
+        {
+          "id": "547926",
+          "title": "burger-order"
+        }
+      ]
+    },
+    {
+      "id": "7294",
+      "slug": "academic-growth-and-learning-tools-icons",
+      "description": "",
+      "icon_count": 20,
+      "license": "",
+      "license_owner": "小假哥",
+      "license_link": "",
+      "preview": [
+        {
+          "id": "547900",
+          "title": "teaching-task"
+        },
+        {
+          "id": "547901",
+          "title": "observation-record"
+        }
+      ]
+    }
+  ]
+}

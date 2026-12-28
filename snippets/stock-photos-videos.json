@@ -1,0 +1,24 @@
+{
+  "photos": [
+    {
+      "id": "12377231",
+      "title": "A Green Trees in the Forest",
+      "description": "Dense greenery in a tranquil forest setting with tall trees and natural light.",
+      "width": 1965,
+      "height": 3488,
+      "aspect_ratio": 0.5633600917431193,
+      "preview_url": "https://images.pexels.com/photos/12377231/pexels-photo-12377231.jpeg?auto=compress&cs=tinysrgb&h=130",
+      "preview_kind": "image"
+    },
+    {
+      "id": "40016974",
+      "title": "Waterbuck Grazing in Cantabria Park",
+      "description": "Close-up of a waterbuck grazing in Cabárceno, Cantabria, Spain's scenic parkland.",
+      "width": 1996,
+      "height": 3000,
+      "aspect_ratio": 0.6653333333333333,
+      "preview_url": "https://images.pexels.com/photos/40016974/pexels-photo-40016974.jpeg?auto=compress&cs=tinysrgb&h=130",
+      "preview_kind": "image"
+    }
+  ]
+}
