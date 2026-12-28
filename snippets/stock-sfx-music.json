@@ -19,13 +19,8 @@
       "name": "Epic And Emotion Short Version",
       "duration_seconds": 89,
       "bpm": 187,
-      "moods": [
-        "Epic",
-        "Inspiring"
-      ],
-      "genres": [
-        "Cinematic"
-      ],
+      "moods": ["Epic", "Inspiring"],
+      "genres": ["Cinematic"],
       "source": "storyblock",
       "thumbnail_url": "https://images.unsplash.com/photo-1582703403975-51b44b5cae3a?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=200&fit=max&ixid=eyJhcHBfaWQiOjE2MDg4OH0"
     }
