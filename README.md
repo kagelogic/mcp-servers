@@ -257,6 +257,15 @@ Search travel listings and places, with details, reviews, amenities and media.
 Trimmed. Full sample: [`snippets/travel-places.json`](snippets/travel-places.json)
 </details>
 
+### Vacation rental stays API
+
+Search vacation-rental stays and read details, availability, reviews, and policies.
+
+- **Best for:** vacation-rental search, listing details, availability calendar, recent reviews, and policies with dates, guests, and currency
+- **MCP endpoint:** `https://api.kagelogic.com/mcp/airbnb`
+- **Try it:** `Find stays in Paris for 2 adults next month, then show the top result's amenities, recent reviews, and cancellation policy.`
+- **Docs:** https://kagelogic.com/services/airbnb
+
 
 ## Sports APIs
 

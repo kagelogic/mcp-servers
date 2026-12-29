@@ -1,6 +1,12 @@
 {
   "mcp": {
     "servers": {
+      "airbnb": {
+        "url": "https://api.kagelogic.com/mcp/airbnb",
+        "headers": {
+          "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+        }
+      },
       "app-reviews": {
         "url": "https://api.kagelogic.com/mcp/app-reviews",
         "headers": {

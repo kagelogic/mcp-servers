@@ -1,5 +1,12 @@
 {
   "servers": {
+    "airbnb": {
+      "type": "http",
+      "url": "https://api.kagelogic.com/mcp/airbnb",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
     "app-reviews": {
       "type": "http",
       "url": "https://api.kagelogic.com/mcp/app-reviews",
