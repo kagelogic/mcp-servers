@@ -1,8 +1,22 @@
 # MCP servers for AI agents
 
-Remote MCP servers that give your agent live sports, stock media, shipping, and data from one API key. 15 servers published to the official MCP Registry.
+Remote MCP servers that give your agent live sports, stock media, shipping, and data from one API key. 15 servers published to the [official MCP Registry](https://registry.modelcontextprotocol.io/?q=kagelogic).
 
-- **Start here:** get an API key at https://kagelogic.com, then paste the config from `configs/`.
+- **Start here:** create an account at https://dashboard.kagelogic.com, verify your email, and copy your API key. Then paste this into your client's MCP config:
+
+```json
+{
+  "mcpServers": {
+    "text-to-speech": {
+      "type": "http",
+      "url": "https://api.kagelogic.com/mcp/text-to-speech",
+      "headers": { "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY" }
+    }
+  }
+}
+```
+
+- **All servers at once:** configs for Claude Code, VS Code, Cline, Zed, Gemini CLI, OpenClaw, and Hermes are in `configs/`.
 - **Pricing:** free starter credits after email verification; paid credits never expire and are charged only when a request succeeds. See [pricing.md](pricing.md).
 - **Docs:** every server also has an OpenAPI spec under `docs/<slug>/openapi.json`.
 
@@ -11,6 +25,242 @@ Remote MCP servers that give your agent live sports, stock media, shipping, and 
 Model Context Protocol (MCP) is the open standard AI clients use to call tools and data sources. These servers are remote: you point your client at a URL and pass a key, with no local install.
 
 ## Catalog
+
+### Text-to-speech API
+
+List voices and languages, then turn text into speech audio ready to download.
+
+- **Best for:** native-named voices and one MP3 voiceover from text
+- **MCP endpoint:** `https://api.kagelogic.com/mcp/text-to-speech`
+- **Try it:** `Generate an MP3 voiceover for this paragraph in English.`
+- **Docs:** https://kagelogic.com/services/text-to-speech
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "language_code": "en-US",
+  "language": "English",
+  "country": "United States",
+  "country_code": "US",
+  "voices": [
+    {
+      "id": "v1_38332570f4dc",
+      "name": "Mary",
+      "gender": "female",
+      "quality": "hd"
+    },
+    {
+      "id": "v1_ed2d9fd98736",
+      "name": "James",
+      "gender": "male",
+```
+
+Trimmed. Full sample: [`snippets/text-to-speech.json`](snippets/text-to-speech.json)
+</details>
+
+### Stock photos & video API
+
+Search stock photos and videos by keyword and return preview-ready media details.
+
+- **Best for:** stock photo and HD video search with media detail
+- **MCP endpoint:** `https://api.kagelogic.com/mcp/stock-photos-videos`
+- **Try it:** `Find five stock photos of a mountain sunrise.`
+- **Docs:** https://kagelogic.com/services/stock-photos-videos
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "photos": [
+    {
+      "id": "12377231",
+      "title": "A Green Trees in the Forest",
+      "description": "Dense greenery in a tranquil forest setting with tall trees and natural light.",
+      "width": 1965,
+      "height": 3488,
+      "aspect_ratio": 0.5633600917431193,
+      "preview_url": "https://images.pexels.com/photos/12377231/pexels-photo-12377231.jpeg?auto=compress&cs=tinysrgb&h=130",
+      "preview_kind": "image"
+    },
+    {
+      "id": "40016974",
+      "title": "Waterbuck Grazing in Cantabria Park",
+      "description": "Close-up of a waterbuck grazing in Cabárceno, Cantabria, Spain's scenic parkland.",
+```
+
+Trimmed. Full sample: [`snippets/stock-photos-videos.json`](snippets/stock-photos-videos.json)
+</details>
+
+### SVG icon API
+
+Search SVG icon collections and fetch sanitized vector markup for UI and design work.
+
+- **Best for:** searching SVG icons and fetching sanitized icon markup
+- **MCP endpoint:** `https://api.kagelogic.com/mcp/stock-svg`
+- **Try it:** `Search SVG icons for cart and return the sanitized markup.`
+- **Docs:** https://kagelogic.com/services/stock-svg
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "total": 1778,
+  "offset": 0,
+  "next_offset": 12,
+  "collections": [
+    {
+      "id": "7295",
+      "slug": "retro-dining-line-icons",
+      "description": "",
+      "icon_count": 37,
+      "license": "",
+      "license_owner": "叁叁sanh",
+      "license_link": "",
+      "preview": [
+        {
+          "id": "547925",
+```
+
+Trimmed. Full sample: [`snippets/stock-svg.json`](snippets/stock-svg.json)
+</details>
+
+### YouTube transcript API
+
+Fetch YouTube transcripts in available languages, with timed caption segments.
+
+- **Best for:** transcript languages, snippets and translation
+- **MCP endpoint:** `https://api.kagelogic.com/mcp/youtube-transcripts`
+- **Try it:** `Fetch the English transcript for this YouTube video.`
+- **Docs:** https://kagelogic.com/services/youtube-transcripts
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "videoId": "dQw4w9WgXcQ",
+  "language": "English",
+  "languageCode": "en",
+  "isGenerated": false,
+  "isTranslated": false,
+  "translationOf": null,
+  "snippets": [
+    {
+      "text": "[♪♪♪]",
+      "start": 1.36,
+      "duration": 1.68
+    },
+    {
+      "text": "♪ We&#39;re no strangers to love ♪",
+      "start": 18.64,
+```
+
+Trimmed. Full sample: [`snippets/youtube-transcripts.json`](snippets/youtube-transcripts.json)
+</details>
+
+### App store reviews API
+
+Read App Store and Google Play reviews to spot complaints and recurring issues.
+
+- **Best for:** Apple App Store and Google Play reviews with filtering
+- **MCP endpoint:** `https://api.kagelogic.com/mcp/app-reviews`
+- **Try it:** `Pull the latest twenty App Store reviews for this app.`
+- **Docs:** https://kagelogic.com/services/app-reviews
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "reviews": [
+    {
+      "id": "f3f4aa4f-7e96-462b-a3a8-be8fdf55c49e",
+      "userName": "Ayub Rahmanda",
+      "userImage": "https://play-lh.googleusercontent.com/a-/ALV-UjVrWwWGEZZKhRe...",
+      "date": "2026-12-27T11:50:28.790Z",
+      "score": 1,
+      "scoreText": "1",
+      "url": "https://play.google.com/store/apps/details?id=id.bmri.livin&...",
+      "title": null,
+      "text": "cacat aplikasinya, sering stuck, terutama waktu buka rekenin...",
+      "replyDate": "2026-12-27T11:57:55.562Z",
+      "replyText": "Halo Sahabat @Ayub Rahmanda, mohon maaf atas ketidaknyamanan...",
+      "version": "3.10.0",
+      "thumbsUp": 0,
+```
+
+Trimmed. Full sample: [`snippets/app-reviews.json`](snippets/app-reviews.json)
+</details>
+
+### Royalty-free music & SFX API
+
+Search stock music and sound effects and return audio details for media projects.
+
+- **Best for:** royalty-free background music and sound effects
+- **MCP endpoint:** `https://api.kagelogic.com/mcp/stock-sfx-music`
+- **Try it:** `Find royalty-free background music loops for a product video.`
+- **Docs:** https://kagelogic.com/services/stock-sfx-music
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "query": "cinematic",
+  "offset": 0,
+  "limit": 20,
+  "next_offset": 20,
+  "items": [
+    {
+      "id": "102932",
+      "name": "Cinematic Tension Swell 10",
+      "duration_seconds": 18,
+      "bpm": null,
+      "moods": [],
+      "genres": [],
+      "source": "storyblock",
+      "thumbnail_url": "https://images.unsplash.com/photo-1468231300737-ecd13d75ce6f?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=200&fit=max&ixid=eyJhcHBfaWQiOjE2MDg4OH0"
+    },
+```
+
+Trimmed. Full sample: [`snippets/stock-sfx-music.json`](snippets/stock-sfx-music.json)
+</details>
+
+### Tourist places & destinations API
+
+Search travel listings and places, with details, reviews, amenities and media.
+
+- **Best for:** places, galleries, reviews, amenities and about info
+- **MCP endpoint:** `https://api.kagelogic.com/mcp/travel-places`
+- **Try it:** `Find tourist places near this city with details.`
+- **Docs:** https://kagelogic.com/services/travel-places
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "suggestions": [
+    {
+      "title": "Bandung",
+      "subtitle": "Java, Indonesia",
+      "geo_id": 297704,
+      "content_id": null,
+      "content_type": "geo"
+    },
+    {
+      "title": "bandung things to do",
+      "subtitle": "Java, Indonesia",
+      "geo_id": 297704,
+      "content_id": null,
+      "content_type": "attraction"
+    }
+```
+
+Trimmed. Full sample: [`snippets/travel-places.json`](snippets/travel-places.json)
+</details>
+
+
+## Sports APIs
+
+Live scores, fixtures, standings, and match stats for football, basketball, tennis, baseball, ice hockey, handball, and volleyball.
 
 ### Football API for live scores & stats
 
@@ -243,237 +493,6 @@ Volleyball scores, fixtures, standings and match stats, live for AI agents.
 Trimmed. Full sample: [`snippets/volleyball.json`](snippets/volleyball.json)
 </details>
 
-### Stock photos & video API
-
-Search stock photos and videos by keyword and return preview-ready media details.
-
-- **Best for:** stock photo and HD video search with media detail
-- **MCP endpoint:** `https://api.kagelogic.com/mcp/stock-photos-videos`
-- **Try it:** `Find five stock photos of a mountain sunrise.`
-- **Docs:** https://kagelogic.com/services/stock-photos-videos
-
-<details><summary>Example response</summary>
-
-```json
-{
-  "photos": [
-    {
-      "id": "12377231",
-      "title": "A Green Trees in the Forest",
-      "description": "Dense greenery in a tranquil forest setting with tall trees and natural light.",
-      "width": 1965,
-      "height": 3488,
-      "aspect_ratio": 0.5633600917431193,
-      "preview_url": "https://images.pexels.com/photos/12377231/pexels-photo-12377231.jpeg?auto=compress&cs=tinysrgb&h=130",
-      "preview_kind": "image"
-    },
-    {
-      "id": "40016974",
-      "title": "Waterbuck Grazing in Cantabria Park",
-      "description": "Close-up of a waterbuck grazing in Cabárceno, Cantabria, Spain's scenic parkland.",
-```
-
-Trimmed. Full sample: [`snippets/stock-photos-videos.json`](snippets/stock-photos-videos.json)
-</details>
-
-### SVG icon API
-
-Search SVG icon collections and fetch sanitized vector markup for UI and design work.
-
-- **Best for:** searching SVG icons and fetching sanitized icon markup
-- **MCP endpoint:** `https://api.kagelogic.com/mcp/stock-svg`
-- **Try it:** `Search SVG icons for cart and return the sanitized markup.`
-- **Docs:** https://kagelogic.com/services/stock-svg
-
-<details><summary>Example response</summary>
-
-```json
-{
-  "total": 1778,
-  "offset": 0,
-  "next_offset": 12,
-  "collections": [
-    {
-      "id": "7295",
-      "slug": "retro-dining-line-icons",
-      "description": "",
-      "icon_count": 37,
-      "license": "",
-      "license_owner": "叁叁sanh",
-      "license_link": "",
-      "preview": [
-        {
-          "id": "547925",
-```
-
-Trimmed. Full sample: [`snippets/stock-svg.json`](snippets/stock-svg.json)
-</details>
-
-### Royalty-free music & SFX API
-
-Search stock music and sound effects and return audio details for media projects.
-
-- **Best for:** royalty-free background music and sound effects
-- **MCP endpoint:** `https://api.kagelogic.com/mcp/stock-sfx-music`
-- **Try it:** `Find royalty-free background music loops for a product video.`
-- **Docs:** https://kagelogic.com/services/stock-sfx-music
-
-<details><summary>Example response</summary>
-
-```json
-{
-  "query": "cinematic",
-  "offset": 0,
-  "limit": 20,
-  "next_offset": 20,
-  "items": [
-    {
-      "id": "102932",
-      "name": "Cinematic Tension Swell 10",
-      "duration_seconds": 18,
-      "bpm": null,
-      "moods": [],
-      "genres": [],
-      "source": "storyblock",
-      "thumbnail_url": "https://images.unsplash.com/photo-1468231300737-ecd13d75ce6f?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=200&fit=max&ixid=eyJhcHBfaWQiOjE2MDg4OH0"
-    },
-```
-
-Trimmed. Full sample: [`snippets/stock-sfx-music.json`](snippets/stock-sfx-music.json)
-</details>
-
-### Text-to-speech API
-
-List voices and languages, then turn text into speech audio ready to download.
-
-- **Best for:** native-named voices and one MP3 voiceover from text
-- **MCP endpoint:** `https://api.kagelogic.com/mcp/text-to-speech`
-- **Try it:** `Generate an MP3 voiceover for this paragraph in English.`
-- **Docs:** https://kagelogic.com/services/text-to-speech
-
-<details><summary>Example response</summary>
-
-```json
-{
-  "language_code": "en-US",
-  "language": "English",
-  "country": "United States",
-  "country_code": "US",
-  "voices": [
-    {
-      "id": "v1_38332570f4dc",
-      "name": "Mary",
-      "gender": "female",
-      "quality": "hd"
-    },
-    {
-      "id": "v1_ed2d9fd98736",
-      "name": "James",
-      "gender": "male",
-```
-
-Trimmed. Full sample: [`snippets/text-to-speech.json`](snippets/text-to-speech.json)
-</details>
-
-### YouTube transcript API
-
-Fetch YouTube transcripts in available languages, with timed caption segments.
-
-- **Best for:** transcript languages, snippets and translation
-- **MCP endpoint:** `https://api.kagelogic.com/mcp/youtube-transcripts`
-- **Try it:** `Fetch the English transcript for this YouTube video.`
-- **Docs:** https://kagelogic.com/services/youtube-transcripts
-
-<details><summary>Example response</summary>
-
-```json
-{
-  "videoId": "dQw4w9WgXcQ",
-  "language": "English",
-  "languageCode": "en",
-  "isGenerated": false,
-  "isTranslated": false,
-  "translationOf": null,
-  "snippets": [
-    {
-      "text": "[♪♪♪]",
-      "start": 1.36,
-      "duration": 1.68
-    },
-    {
-      "text": "♪ We&#39;re no strangers to love ♪",
-      "start": 18.64,
-```
-
-Trimmed. Full sample: [`snippets/youtube-transcripts.json`](snippets/youtube-transcripts.json)
-</details>
-
-### App store reviews API
-
-Read App Store and Google Play reviews to spot complaints and recurring issues.
-
-- **Best for:** Apple App Store and Google Play reviews with filtering
-- **MCP endpoint:** `https://api.kagelogic.com/mcp/app-reviews`
-- **Try it:** `Pull the latest twenty App Store reviews for this app.`
-- **Docs:** https://kagelogic.com/services/app-reviews
-
-<details><summary>Example response</summary>
-
-```json
-{
-  "reviews": [
-    {
-      "id": "f3f4aa4f-7e96-462b-a3a8-be8fdf55c49e",
-      "userName": "Ayub Rahmanda",
-      "userImage": "https://play-lh.googleusercontent.com/a-/ALV-UjVrWwWGEZZKhRe...",
-      "date": "2026-12-27T11:50:28.790Z",
-      "score": 1,
-      "scoreText": "1",
-      "url": "https://play.google.com/store/apps/details?id=id.bmri.livin&...",
-      "title": null,
-      "text": "cacat aplikasinya, sering stuck, terutama waktu buka rekenin...",
-      "replyDate": "2026-12-27T11:57:55.562Z",
-      "replyText": "Halo Sahabat @Ayub Rahmanda, mohon maaf atas ketidaknyamanan...",
-      "version": "3.10.0",
-      "thumbsUp": 0,
-```
-
-Trimmed. Full sample: [`snippets/app-reviews.json`](snippets/app-reviews.json)
-</details>
-
-### Tourist places & destinations API
-
-Search travel listings and places, with details, reviews, amenities and media.
-
-- **Best for:** places, galleries, reviews, amenities and about info
-- **MCP endpoint:** `https://api.kagelogic.com/mcp/travel-places`
-- **Try it:** `Find tourist places near this city with details.`
-- **Docs:** https://kagelogic.com/services/travel-places
-
-<details><summary>Example response</summary>
-
-```json
-{
-  "suggestions": [
-    {
-      "title": "Bandung",
-      "subtitle": "Java, Indonesia",
-      "geo_id": 297704,
-      "content_id": null,
-      "content_type": "geo"
-    },
-    {
-      "title": "bandung things to do",
-      "subtitle": "Java, Indonesia",
-      "geo_id": 297704,
-      "content_id": null,
-      "content_type": "attraction"
-    }
-```
-
-Trimmed. Full sample: [`snippets/travel-places.json`](snippets/travel-places.json)
-</details>
-
 
 ## Regional: shipping (Ongkir)
 
@@ -515,9 +534,9 @@ Trimmed. Full sample: [`snippets/ongkir.json`](snippets/ongkir.json)
 
 ## Quickstart
 
-1. Get an API key at https://kagelogic.com and verify your email.
+1. Create an account at https://dashboard.kagelogic.com and verify your email.
 2. Copy the config for your client from `configs/`, or run `examples/quickstart.sh`.
-3. Ask your agent: `List the MCP tools on https://api.kagelogic.com/mcp/football and call the live-events tool.`
+3. Ask your agent: `List the MCP tools on https://api.kagelogic.com/mcp/text-to-speech and call the first read tool.`
 
 ## Supported clients
 
@@ -552,6 +571,8 @@ Each client's file path and exact JSON/TOML shape is in [configs/](configs/READM
 | $50 | 1,000,000 |
 | $100 | 2,200,000 |
 | $250 | 6,000,000 |
+
+In real calls: 1,000 free credits = 200–333 successful calls. $10 = 20,000–33,333 calls.
 
 Credits never expire and are charged only when a request succeeds. Each successful call costs the service weight in credits (3 or 5). Full details in [pricing.md](pricing.md).
 
