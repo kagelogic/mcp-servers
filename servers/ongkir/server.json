@@ -3,7 +3,14 @@
   "name": "com.kagelogic/ongkir",
   "title": "KageLogic Shipping Rates",
   "description": "Indonesian shipping areas and courier rates by weight and destination.",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "icons": [
+    {
+      "src": "https://kagelogic.com/kagelogic-light-logo.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
   "websiteUrl": "https://kagelogic.com/services/ongkir",
   "remotes": [
     {

@@ -3,6 +3,13 @@
 KageLogic runs 15 remote MCP servers for AI agents: sports data, stock photos and video, SVG icons, royalty-free music and SFX, text to speech, YouTube transcripts, app reviews, travel places, and Indonesian shipping (Ongkir). One API key, prepaid credits that never expire, charged only on success.
 
 ## Servers
+- KageLogic Text to Speech (`https://api.kagelogic.com/mcp/text-to-speech`): List voices and languages, then turn text into speech audio ready to download. Docs: https://kagelogic.com/services/text-to-speech
+- KageLogic Stock Photos and Videos (`https://api.kagelogic.com/mcp/stock-photos-videos`): Search stock photos and videos by keyword and return preview-ready media details. Docs: https://kagelogic.com/services/stock-photos-videos
+- KageLogic SVG Icons (`https://api.kagelogic.com/mcp/stock-svg`): Search SVG icon collections and fetch sanitized vector markup for UI and design work. Docs: https://kagelogic.com/services/stock-svg
+- KageLogic YouTube Transcripts (`https://api.kagelogic.com/mcp/youtube-transcripts`): Fetch YouTube transcripts in available languages, with timed caption segments. Docs: https://kagelogic.com/services/youtube-transcripts
+- KageLogic App Reviews (`https://api.kagelogic.com/mcp/app-reviews`): Read App Store and Google Play reviews to spot complaints and recurring issues. Docs: https://kagelogic.com/services/app-reviews
+- KageLogic Stock Music and SFX (`https://api.kagelogic.com/mcp/stock-sfx-music`): Search stock music and sound effects and return audio details for media projects. Docs: https://kagelogic.com/services/stock-sfx-music
+- KageLogic Travel Places (`https://api.kagelogic.com/mcp/travel-places`): Search travel listings and places, with details, reviews, amenities and media. Docs: https://kagelogic.com/services/travel-places
 - KageLogic Football Scores (`https://api.kagelogic.com/mcp/football`): Football scores, fixtures, standings, squads and head-to-head stats, live for AI agents. Docs: https://kagelogic.com/services/football
 - KageLogic Basketball Scores (`https://api.kagelogic.com/mcp/basketball`): Basketball scores, fixtures, standings and match stats, live for AI agents. Docs: https://kagelogic.com/services/basketball
 - KageLogic Tennis Scores (`https://api.kagelogic.com/mcp/tennis`): Tennis scores, fixtures, standings and match stats, live for AI agents. Docs: https://kagelogic.com/services/tennis
@@ -10,13 +17,6 @@ KageLogic runs 15 remote MCP servers for AI agents: sports data, stock photos an
 - KageLogic Ice Hockey Scores (`https://api.kagelogic.com/mcp/ice-hockey`): Ice hockey scores, fixtures, standings and match stats, live for AI agents. Docs: https://kagelogic.com/services/ice-hockey
 - KageLogic Handball Scores (`https://api.kagelogic.com/mcp/handball`): Handball scores, fixtures, standings and match stats, live for AI agents. Docs: https://kagelogic.com/services/handball
 - KageLogic Volleyball Scores (`https://api.kagelogic.com/mcp/volleyball`): Volleyball scores, fixtures, standings and match stats, live for AI agents. Docs: https://kagelogic.com/services/volleyball
-- KageLogic Stock Photos and Videos (`https://api.kagelogic.com/mcp/stock-photos-videos`): Search stock photos and videos by keyword and return preview-ready media details. Docs: https://kagelogic.com/services/stock-photos-videos
-- KageLogic SVG Icons (`https://api.kagelogic.com/mcp/stock-svg`): Search SVG icon collections and fetch sanitized vector markup for UI and design work. Docs: https://kagelogic.com/services/stock-svg
-- KageLogic Stock Music and SFX (`https://api.kagelogic.com/mcp/stock-sfx-music`): Search stock music and sound effects and return audio details for media projects. Docs: https://kagelogic.com/services/stock-sfx-music
-- KageLogic Text to Speech (`https://api.kagelogic.com/mcp/text-to-speech`): List voices and languages, then turn text into speech audio ready to download. Docs: https://kagelogic.com/services/text-to-speech
-- KageLogic YouTube Transcripts (`https://api.kagelogic.com/mcp/youtube-transcripts`): Fetch YouTube transcripts in available languages, with timed caption segments. Docs: https://kagelogic.com/services/youtube-transcripts
-- KageLogic App Reviews (`https://api.kagelogic.com/mcp/app-reviews`): Read App Store and Google Play reviews to spot complaints and recurring issues. Docs: https://kagelogic.com/services/app-reviews
-- KageLogic Travel Places (`https://api.kagelogic.com/mcp/travel-places`): Search travel listings and places, with details, reviews, amenities and media. Docs: https://kagelogic.com/services/travel-places
 - KageLogic Shipping Rates (`https://api.kagelogic.com/mcp/ongkir`): Indonesian shipping areas and courier rates by weight and destination. Docs: https://kagelogic.com/services/ongkir
 
 ## Adding to a client

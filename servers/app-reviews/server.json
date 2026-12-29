@@ -3,7 +3,14 @@
   "name": "com.kagelogic/app-reviews",
   "title": "KageLogic App Reviews",
   "description": "Read App Store and Google Play reviews to spot complaints and recurring issues.",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "icons": [
+    {
+      "src": "https://kagelogic.com/kagelogic-light-logo.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
   "websiteUrl": "https://kagelogic.com/services/app-reviews",
   "remotes": [
     {

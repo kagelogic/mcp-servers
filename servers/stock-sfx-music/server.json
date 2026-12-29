@@ -3,7 +3,14 @@
   "name": "com.kagelogic/stock-sfx-music",
   "title": "KageLogic Stock Music and SFX",
   "description": "Search stock music and sound effects and return audio details for media projects.",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "icons": [
+    {
+      "src": "https://kagelogic.com/kagelogic-light-logo.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
   "websiteUrl": "https://kagelogic.com/services/stock-sfx-music",
   "remotes": [
     {

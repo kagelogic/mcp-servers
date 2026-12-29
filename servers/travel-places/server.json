@@ -3,7 +3,14 @@
   "name": "com.kagelogic/travel-places",
   "title": "KageLogic Travel Places",
   "description": "Search travel listings and places, with details, reviews, amenities and media.",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "icons": [
+    {
+      "src": "https://kagelogic.com/kagelogic-light-logo.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
   "websiteUrl": "https://kagelogic.com/services/travel-places",
   "remotes": [
     {

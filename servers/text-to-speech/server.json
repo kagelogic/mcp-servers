@@ -3,7 +3,14 @@
   "name": "com.kagelogic/text-to-speech",
   "title": "KageLogic Text to Speech",
   "description": "List voices and languages, then turn text into speech audio ready to download.",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "icons": [
+    {
+      "src": "https://kagelogic.com/kagelogic-light-logo.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
   "websiteUrl": "https://kagelogic.com/services/text-to-speech",
   "remotes": [
     {

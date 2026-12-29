@@ -3,7 +3,14 @@
   "name": "com.kagelogic/football",
   "title": "KageLogic Football Scores",
   "description": "Football scores, fixtures, standings, squads and head-to-head stats, live for AI agents.",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "icons": [
+    {
+      "src": "https://kagelogic.com/kagelogic-light-logo.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
   "websiteUrl": "https://kagelogic.com/services/football",
   "remotes": [
     {

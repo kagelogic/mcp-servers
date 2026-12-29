@@ -3,7 +3,14 @@
   "name": "com.kagelogic/volleyball",
   "title": "KageLogic Volleyball Scores",
   "description": "Volleyball scores, fixtures, standings and match stats, live for AI agents.",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "icons": [
+    {
+      "src": "https://kagelogic.com/kagelogic-light-logo.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
   "websiteUrl": "https://kagelogic.com/services/volleyball",
   "remotes": [
     {

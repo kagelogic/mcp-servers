@@ -3,7 +3,14 @@
   "name": "com.kagelogic/stock-photos-videos",
   "title": "KageLogic Stock Photos and Videos",
   "description": "Search stock photos and videos by keyword and return preview-ready media details.",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "icons": [
+    {
+      "src": "https://kagelogic.com/kagelogic-light-logo.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
   "websiteUrl": "https://kagelogic.com/services/stock-photos-videos",
   "remotes": [
     {
