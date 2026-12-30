@@ -2,7 +2,7 @@
   "openapi": "3.2.1",
   "info": {
     "title": "airbnb API",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "description": "Public Gateway REST API for airbnb. JSON success responses use { data, meta: { request_id } }; errors use { error: { code, message, request_id, details? } }. Raw streaming responses and MCP JSON-RPC follow their own protocols. MCP 2026-07-28 endpoint: /mcp/airbnb; MCP tools return the route output schema directly in structuredContent and are listed in x-mcp metadata."
   },
   "servers": [
@@ -96,7 +96,7 @@
       "get": {
         "operationId": "search-stays",
         "summary": "Search vacation-rental stays",
-        "description": "Search vacation-rental stays via the provider API. Use with a known destination string (or `placeId`). Inputs: `location` (required) or `placeId`; optional `checkin`/`checkout` (`YYYY-MM-DD`), `adults`/`children`/`infants`/`pets` (integers, adults default 1), `cursor` (from a previous page), `currency` (default `USD`). Output: `{ searchUrl, currency, results: [{ id, url, name, priceLabel, priceAmount, ratingLabel, ratingValue, reviewCount, latitude, longitude }], pagination: { cursors } }`; results and cursors may be empty. Workflow: search-stays -> listing-details. Freshness: cached 24 hours; prices are indicative and set at booking. Errors: 422, 502, 504, 503.",
+        "description": "Search vacation-rental stays via the provider API. Use with a known destination string (or `placeId`). Inputs: `location` (required) or `placeId`; optional `checkin`/`checkout` (`YYYY-MM-DD`), `adults`/`children`/`infants`/`pets` (integers, adults default 1), `cursor` (from a previous page), `currency` (default `USD`). Output: `{ searchUrl, currency, results: [{ id, url, name, images, priceLabel, priceAmount, ratingLabel, ratingValue, reviewCount, latitude, longitude }], pagination: { cursors } }`; results and cursors may be empty. Workflow: search-stays -> listing-details. Freshness: cached 24 hours; prices are indicative and set at booking. Errors: 422, 502, 504, 503.",
         "tags": [
           "airbnb"
         ],
@@ -351,6 +351,16 @@
                                 "type": "string",
                                 "description": "Listing title."
                               },
+                              "images": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Up to five https photo URLs for the stay (host-uploaded). Empty when the provider returns no photos; display them as-is.",
+                                "example": [
+                                  "https://a0.muscache.com/im/pictures/hosting/example/original/photo.jpeg"
+                                ]
+                              },
                               "priceLabel": {
                                 "type": "string",
                                 "description": "Display price in the selected currency, or empty."
@@ -399,6 +409,7 @@
                               "id",
                               "url",
                               "name",
+                              "images",
                               "priceLabel",
                               "priceAmount",
                               "ratingLabel",
@@ -2243,14 +2254,14 @@
     "protocolVersion": "2026-07-28",
     "serverInfo": {
       "name": "airbnb",
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     "auth": "OAuth 2.1 access token with mcp:access scope or API key fallback via Authorization: Bearer <token>.",
     "tools": [
       {
         "name": "search-stays",
         "title": "Search vacation-rental stays",
-        "description": "Search vacation-rental stays via the provider API. Use with a known destination string (or `placeId`). Inputs: `location` (required) or `placeId`; optional `checkin`/`checkout` (`YYYY-MM-DD`), `adults`/`children`/`infants`/`pets` (integers, adults default 1), `cursor` (from a previous page), `currency` (default `USD`). Output: `{ searchUrl, currency, results: [{ id, url, name, priceLabel, priceAmount, ratingLabel, ratingValue, reviewCount, latitude, longitude }], pagination: { cursors } }`; results and cursors may be empty. Workflow: search-stays -> listing-details. Freshness: cached 24 hours; prices are indicative and set at booking. Errors: 422, 502, 504, 503.",
+        "description": "Search vacation-rental stays via the provider API. Use with a known destination string (or `placeId`). Inputs: `location` (required) or `placeId`; optional `checkin`/`checkout` (`YYYY-MM-DD`), `adults`/`children`/`infants`/`pets` (integers, adults default 1), `cursor` (from a previous page), `currency` (default `USD`). Output: `{ searchUrl, currency, results: [{ id, url, name, images, priceLabel, priceAmount, ratingLabel, ratingValue, reviewCount, latitude, longitude }], pagination: { cursors } }`; results and cursors may be empty. Workflow: search-stays -> listing-details. Freshness: cached 24 hours; prices are indicative and set at booking. Errors: 422, 502, 504, 503.",
         "operationId": "search-stays",
         "method": "GET",
         "path": "/v1/airbnb/stays",
@@ -2447,6 +2458,16 @@
                     "type": "string",
                     "description": "Listing title."
                   },
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Up to five https photo URLs for the stay (host-uploaded). Empty when the provider returns no photos; display them as-is.",
+                    "example": [
+                      "https://a0.muscache.com/im/pictures/hosting/example/original/photo.jpeg"
+                    ]
+                  },
                   "priceLabel": {
                     "type": "string",
                     "description": "Display price in the selected currency, or empty."
@@ -2495,6 +2516,7 @@
                   "id",
                   "url",
                   "name",
+                  "images",
                   "priceLabel",
                   "priceAmount",
                   "ratingLabel",
