@@ -356,10 +356,7 @@
                                 "items": {
                                   "type": "string"
                                 },
-                                "description": "Up to five https photo URLs for the stay (host-uploaded). Empty when the provider returns no photos; display them as-is.",
-                                "example": [
-                                  "https://a0.muscache.com/im/pictures/hosting/example/original/photo.jpeg"
-                                ]
+                                "description": "Up to five absolute photo URLs for the stay (host-uploaded, already safe to render). Empty when no photos are returned."
                               },
                               "priceLabel": {
                                 "type": "string",
@@ -2463,10 +2460,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "description": "Up to five https photo URLs for the stay (host-uploaded). Empty when the provider returns no photos; display them as-is.",
-                    "example": [
-                      "https://a0.muscache.com/im/pictures/hosting/example/original/photo.jpeg"
-                    ]
+                    "description": "Up to five absolute photo URLs for the stay (host-uploaded, already safe to render). Empty when no photos are returned."
                   },
                   "priceLabel": {
                     "type": "string",

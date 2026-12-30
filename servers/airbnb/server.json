@@ -3,7 +3,7 @@
   "name": "com.kagelogic/airbnb",
   "title": "KageLogic Airbnb Stays",
   "description": "Search vacation-rental stays and read details, availability, reviews, and policies.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "icons": [
     {
       "src": "https://kagelogic.com/kagelogic-light-logo.png",
