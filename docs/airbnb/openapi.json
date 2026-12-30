@@ -2,7 +2,7 @@
   "openapi": "3.2.1",
   "info": {
     "title": "airbnb API",
-    "version": "0.1.4",
+    "version": "0.1.6",
     "description": "Public Gateway REST API for airbnb. JSON success responses use { data, meta: { request_id } }; errors use { error: { code, message, request_id, details? } }. Raw streaming responses and MCP JSON-RPC follow their own protocols. MCP 2026-07-28 endpoint: /mcp/airbnb; MCP tools return the route output schema directly in structuredContent and are listed in x-mcp metadata."
   },
   "servers": [
@@ -1893,6 +1893,422 @@
         }
       }
     },
+    "/v1/airbnb/listings/{id}/photos": {
+      "get": {
+        "operationId": "listing-photos",
+        "summary": "List a listing's photos",
+        "description": "List every photo in a listing's photo tour. Use after `search-stays` or `listing-details` when a client needs images to show or describe. Inputs: `id` (numeric id from a search result) plus optional `checkin`/`checkout`, guest counts, and `currency` (the query is shared with listing details, so those values only echo the listing page context). Output: `{ listingId, listingUrl, total, photos: [{ url, room, caption }] }`; `photos` may be empty and `room`/`caption` may be empty strings. Workflow: search-stays -> listing-details -> listing-photos. Freshness: cached 24 hours. Errors: 422, 502, 504, 503.",
+        "tags": [
+          "airbnb"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{6,20}$",
+              "description": "Numeric listing id (6-20 digits) from a `search-stays` result `id`.",
+              "example": "1656449891259424709"
+            },
+            "required": true,
+            "description": "Numeric listing id (6-20 digits) from a `search-stays` result `id`.",
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Check-in date in strict `YYYY-MM-DD` format.",
+              "example": "2026-06-10"
+            },
+            "required": false,
+            "description": "Check-in date in strict `YYYY-MM-DD` format.",
+            "name": "checkin",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Check-out date in strict `YYYY-MM-DD` format.",
+              "example": "2026-06-12"
+            },
+            "required": false,
+            "description": "Check-out date in strict `YYYY-MM-DD` format.",
+            "name": "checkout",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16,
+              "default": 1,
+              "description": "Adult count as an integer from 1 to 16.",
+              "example": 1
+            },
+            "required": false,
+            "description": "Adult count as an integer from 1 to 16.",
+            "name": "adults",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 16,
+              "default": 0,
+              "description": "Child count as an integer from 0 to 16.",
+              "example": 0
+            },
+            "required": false,
+            "description": "Child count as an integer from 0 to 16.",
+            "name": "children",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 16,
+              "default": 0,
+              "description": "Infant count as an integer from 0 to 16.",
+              "example": 0
+            },
+            "required": false,
+            "description": "Infant count as an integer from 0 to 16.",
+            "name": "infants",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 16,
+              "default": 0,
+              "description": "Pet count as an integer from 0 to 16.",
+              "example": 0
+            },
+            "required": false,
+            "description": "Pet count as an integer from 0 to 16.",
+            "name": "pets",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AED",
+                "ARS",
+                "AUD",
+                "AWG",
+                "BAM",
+                "BBD",
+                "BGN",
+                "BHD",
+                "BND",
+                "BRL",
+                "BTN",
+                "BZD",
+                "CAD",
+                "CHF",
+                "CLP",
+                "CNY",
+                "COP",
+                "CRC",
+                "CZK",
+                "DKK",
+                "EGP",
+                "EUR",
+                "FJD",
+                "GBP",
+                "GHS",
+                "GTQ",
+                "GYD",
+                "HKD",
+                "HNL",
+                "HRK",
+                "HUF",
+                "IDR",
+                "ILS",
+                "INR",
+                "JMD",
+                "JOD",
+                "JPY",
+                "KES",
+                "KRW",
+                "KZT",
+                "LAK",
+                "LKR",
+                "MAD",
+                "MOP",
+                "MXN",
+                "MYR",
+                "NOK",
+                "NZD",
+                "OMR",
+                "PEN",
+                "PGK",
+                "PHP",
+                "PLN",
+                "QAR",
+                "RON",
+                "RUB",
+                "SAR",
+                "SEK",
+                "SGD",
+                "THB",
+                "TRY",
+                "TTD",
+                "TWD",
+                "UAH",
+                "UGX",
+                "USD",
+                "UYU",
+                "VND",
+                "ZAR"
+              ],
+              "default": "USD",
+              "description": "ISO 4217 currency code for displayed prices; defaults to `USD`. Only the provider-supported codes are accepted (422 otherwise). Supported: AED, ARS, AUD, AWG, BAM, BBD, BGN, BHD, BND, BRL, BTN, BZD, CAD, CHF, CLP, CNY, COP, CRC, CZK, DKK, EGP, EUR, FJD, GBP, GHS, GTQ, GYD, HKD, HNL, HRK, HUF, IDR, ILS, INR, JMD, JOD, JPY, KES, KRW, KZT, LAK, LKR, MAD, MOP, MXN, MYR, NOK, NZD, OMR, PEN, PGK, PHP, PLN, QAR, RON, RUB, SAR, SEK, SGD, THB, TRY, TTD, TWD, UAH, UGX, USD, UYU, VND, ZAR.",
+              "example": "USD"
+            },
+            "required": false,
+            "description": "ISO 4217 currency code for displayed prices; defaults to `USD`. Only the provider-supported codes are accepted (422 otherwise). Supported: AED, ARS, AUD, AWG, BAM, BBD, BGN, BHD, BND, BRL, BTN, BZD, CAD, CHF, CLP, CNY, COP, CRC, CZK, DKK, EGP, EUR, FJD, GBP, GHS, GTQ, GYD, HKD, HNL, HRK, HUF, IDR, ILS, INR, JMD, JOD, JPY, KES, KRW, KZT, LAK, LKR, MAD, MOP, MXN, MYR, NOK, NZD, OMR, PEN, PGK, PHP, PLN, QAR, RON, RUB, SAR, SEK, SGD, THB, TRY, TTD, TWD, UAH, UGX, USD, UYU, VND, ZAR.",
+            "name": "currency",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "listingId": {
+                          "type": "string",
+                          "description": "Numeric listing id."
+                        },
+                        "listingUrl": {
+                          "type": "string",
+                          "description": "Public booking URL for this listing."
+                        },
+                        "total": {
+                          "type": "number",
+                          "description": "Number of photos returned here."
+                        },
+                        "photos": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string",
+                                "description": "Absolute photo URL, already safe to render."
+                              },
+                              "room": {
+                                "type": "string",
+                                "description": "Room the photo belongs to (photo tour stop), or empty."
+                              },
+                              "caption": {
+                                "type": "string",
+                                "description": "Host caption for the photo, or empty."
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "room",
+                              "caption"
+                            ]
+                          },
+                          "description": "All photo-tour photos; may be empty."
+                        }
+                      },
+                      "required": [
+                        "listingId",
+                        "listingUrl",
+                        "total",
+                        "photos"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON or invalid request syntax",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Gateway credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient prepaid credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, inactive account/service, or forbidden origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or service not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed; Allow header lists permitted methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current resource state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed (validation_error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Registry, user state, or service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/airbnb/listings/{id}/policies": {
       "get": {
         "operationId": "listing-policies",
@@ -2251,7 +2667,7 @@
     "protocolVersion": "2026-07-28",
     "serverInfo": {
       "name": "airbnb",
-      "version": "0.1.4"
+      "version": "0.1.6"
     },
     "auth": "OAuth 2.1 access token with mcp:access scope or API key fallback via Authorization: Bearer <token>.",
     "tools": [
@@ -3210,6 +3626,206 @@
           "required": [
             "total",
             "reviews"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "listing-photos",
+        "title": "List a listing's photos",
+        "description": "List every photo in a listing's photo tour. Use after `search-stays` or `listing-details` when a client needs images to show or describe. Inputs: `id` (numeric id from a search result) plus optional `checkin`/`checkout`, guest counts, and `currency` (the query is shared with listing details, so those values only echo the listing page context). Output: `{ listingId, listingUrl, total, photos: [{ url, room, caption }] }`; `photos` may be empty and `room`/`caption` may be empty strings. Workflow: search-stays -> listing-details -> listing-photos. Freshness: cached 24 hours. Errors: 422, 502, 504, 503.",
+        "operationId": "listing-photos",
+        "method": "GET",
+        "path": "/v1/airbnb/listings/{id}/photos",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^\\d{6,20}$",
+              "description": "Numeric listing id (6-20 digits) from a `search-stays` result `id`.",
+              "example": "1656449891259424709"
+            },
+            "checkin": {
+              "description": "Check-in date in strict `YYYY-MM-DD` format.",
+              "example": "2026-06-10",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "checkout": {
+              "description": "Check-out date in strict `YYYY-MM-DD` format.",
+              "example": "2026-06-12",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "adults": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16,
+              "description": "Adult count as an integer from 1 to 16.",
+              "example": 1
+            },
+            "children": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16,
+              "description": "Child count as an integer from 0 to 16.",
+              "example": 0
+            },
+            "infants": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16,
+              "description": "Infant count as an integer from 0 to 16.",
+              "example": 0
+            },
+            "pets": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16,
+              "description": "Pet count as an integer from 0 to 16.",
+              "example": 0
+            },
+            "currency": {
+              "default": "USD",
+              "description": "ISO 4217 currency code for displayed prices; defaults to `USD`. Only the provider-supported codes are accepted (422 otherwise). Supported: AED, ARS, AUD, AWG, BAM, BBD, BGN, BHD, BND, BRL, BTN, BZD, CAD, CHF, CLP, CNY, COP, CRC, CZK, DKK, EGP, EUR, FJD, GBP, GHS, GTQ, GYD, HKD, HNL, HRK, HUF, IDR, ILS, INR, JMD, JOD, JPY, KES, KRW, KZT, LAK, LKR, MAD, MOP, MXN, MYR, NOK, NZD, OMR, PEN, PGK, PHP, PLN, QAR, RON, RUB, SAR, SEK, SGD, THB, TRY, TTD, TWD, UAH, UGX, USD, UYU, VND, ZAR.",
+              "example": "USD",
+              "type": "string",
+              "enum": [
+                "AED",
+                "ARS",
+                "AUD",
+                "AWG",
+                "BAM",
+                "BBD",
+                "BGN",
+                "BHD",
+                "BND",
+                "BRL",
+                "BTN",
+                "BZD",
+                "CAD",
+                "CHF",
+                "CLP",
+                "CNY",
+                "COP",
+                "CRC",
+                "CZK",
+                "DKK",
+                "EGP",
+                "EUR",
+                "FJD",
+                "GBP",
+                "GHS",
+                "GTQ",
+                "GYD",
+                "HKD",
+                "HNL",
+                "HRK",
+                "HUF",
+                "IDR",
+                "ILS",
+                "INR",
+                "JMD",
+                "JOD",
+                "JPY",
+                "KES",
+                "KRW",
+                "KZT",
+                "LAK",
+                "LKR",
+                "MAD",
+                "MOP",
+                "MXN",
+                "MYR",
+                "NOK",
+                "NZD",
+                "OMR",
+                "PEN",
+                "PGK",
+                "PHP",
+                "PLN",
+                "QAR",
+                "RON",
+                "RUB",
+                "SAR",
+                "SEK",
+                "SGD",
+                "THB",
+                "TRY",
+                "TTD",
+                "TWD",
+                "UAH",
+                "UGX",
+                "USD",
+                "UYU",
+                "VND",
+                "ZAR"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "adults",
+            "children",
+            "infants",
+            "pets",
+            "currency"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "listingId": {
+              "type": "string",
+              "description": "Numeric listing id."
+            },
+            "listingUrl": {
+              "type": "string",
+              "description": "Public booking URL for this listing."
+            },
+            "total": {
+              "type": "number",
+              "description": "Number of photos returned here."
+            },
+            "photos": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "Absolute photo URL, already safe to render."
+                  },
+                  "room": {
+                    "type": "string",
+                    "description": "Room the photo belongs to (photo tour stop), or empty."
+                  },
+                  "caption": {
+                    "type": "string",
+                    "description": "Host caption for the photo, or empty."
+                  }
+                },
+                "required": [
+                  "url",
+                  "room",
+                  "caption"
+                ],
+                "additionalProperties": false
+              },
+              "description": "All photo-tour photos; may be empty."
+            }
+          },
+          "required": [
+            "listingId",
+            "listingUrl",
+            "total",
+            "photos"
           ],
           "additionalProperties": false
         }

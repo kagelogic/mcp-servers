@@ -10,7 +10,7 @@ KageLogic runs 15 remote MCP servers for AI agents: sports data, stock photos an
 - KageLogic App Reviews (`https://api.kagelogic.com/mcp/app-reviews`): Read App Store and Google Play reviews to spot complaints and recurring issues. Docs: https://kagelogic.com/services/app-reviews
 - KageLogic Stock Music and SFX (`https://api.kagelogic.com/mcp/stock-sfx-music`): Search stock music and sound effects and return audio details for media projects. Docs: https://kagelogic.com/services/stock-sfx-music
 - KageLogic Travel Places (`https://api.kagelogic.com/mcp/travel-places`): Search travel listings and places, with details, reviews, amenities and media. Docs: https://kagelogic.com/services/travel-places
-- KageLogic Airbnb Stays (`https://api.kagelogic.com/mcp/airbnb`): Search vacation-rental stays and read details, availability, reviews, and policies. Docs: https://kagelogic.com/services/airbnb
+- KageLogic Airbnb Stays (`https://api.kagelogic.com/mcp/airbnb`): Search stays and read details, photos, availability, reviews, and policies. Docs: https://kagelogic.com/services/airbnb
 - KageLogic Football Scores (`https://api.kagelogic.com/mcp/football`): Football scores, fixtures, standings, squads and head-to-head stats, live for AI agents. Docs: https://kagelogic.com/services/football
 - KageLogic Basketball Scores (`https://api.kagelogic.com/mcp/basketball`): Basketball scores, fixtures, standings and match stats, live for AI agents. Docs: https://kagelogic.com/services/basketball
 - KageLogic Tennis Scores (`https://api.kagelogic.com/mcp/tennis`): Tennis scores, fixtures, standings and match stats, live for AI agents. Docs: https://kagelogic.com/services/tennis
