@@ -31,6 +31,10 @@ mcp_servers:
     url: https://api.kagelogic.com/mcp/ongkir
     headers:
       Authorization: Bearer YOUR_KAGELOGIC_API_KEY
+  stock-market:
+    url: https://api.kagelogic.com/mcp/stock-market
+    headers:
+      Authorization: Bearer YOUR_KAGELOGIC_API_KEY
   stock-photos-videos:
     url: https://api.kagelogic.com/mcp/stock-photos-videos
     headers:

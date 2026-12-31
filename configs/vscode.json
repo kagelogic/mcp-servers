@@ -56,6 +56,13 @@
         "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
       }
     },
+    "stock-market": {
+      "type": "http",
+      "url": "https://api.kagelogic.com/mcp/stock-market",
+      "headers": {
+        "Authorization": "Bearer YOUR_KAGELOGIC_API_KEY"
+      }
+    },
     "stock-photos-videos": {
       "type": "http",
       "url": "https://api.kagelogic.com/mcp/stock-photos-videos",

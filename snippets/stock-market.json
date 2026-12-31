@@ -1,0 +1,79 @@
+{
+  "quotes": [
+    {
+      "symbol": "NVDA",
+      "name": "NVIDIA Corporation",
+      "quoteType": "EQUITY",
+      "exchange": "NMS",
+      "exchangeName": "NasdaqGS",
+      "currency": "USD",
+      "marketState": "OVERNIGHT",
+      "updatedAt": "2026-12-30T21:00:00.000Z",
+      "price": {
+        "last": 136.67,
+        "change": -3.44,
+        "changePercent": -2.45522,
+        "previousClose": 140.11,
+        "open": 140.39,
+        "dayHigh": 140.4799,
+        "dayLow": 135.24,
+        "volume": 156153949,
+        "marketCap": 3280079945728
+      },
+      "extendedHours": {
+        "pre": null,
+        "post": {
+          "price": 135.9458,
+          "change": -0.7241974,
+          "changePercent": -0.5298876
+        }
+      },
+      "range": {
+        "week52Low": 118.25,
+        "week52High": 243.37,
+        "week52ChangePercent": -24.873997,
+        "day50Average": 164.2222,
+        "day200Average": 197.6614
+      },
+      "liquidity": {
+        "averageDailyVolume3Month": 235013980,
+        "averageDailyVolume10Day": 243004430,
+        "sharesOutstanding": 24000000000,
+        "floatShares": 23084640000
+      },
+      "valuation": {
+        "trailingPE": 14.6799135,
+        "forwardPE": 8.21303,
+        "priceToBook": 12.332611,
+        "priceToSales": 9.065803,
+        "pegRatio": 0.15,
+        "epsTrailingTwelveMonths": 9.31,
+        "epsForward": 16.64063
+      },
+      "dividend": {
+        "rate": 1,
+        "yield": 0.73,
+        "exDate": "2026-12-02T00:00:00.000Z"
+      },
+      "earnings": {
+        "date": "2027-02-24T21:00:00.000Z",
+        "isEstimate": true
+      },
+      "profile": {
+        "sector": "Technology",
+        "industry": "Semiconductors"
+      },
+      "ownership": {
+        "insidersPercent": 4.055,
+        "institutionsPercent": 71.937,
+        "shortPercentFloat": 1.6,
+        "sharesShort": 368321563
+      },
+      "analyst": {
+        "targetMean": 231.90237,
+        "targetHigh": 360,
+        "targetLow": 135
+      }
+    }
+  ]
+}

@@ -266,6 +266,39 @@ Search stays and read details, photos, availability, reviews, and policies.
 - **Try it:** `Find stays in Paris for 2 adults next month, then show the top result's amenities, photos, recent reviews, and cancellation policy.`
 - **Docs:** https://kagelogic.com/services/airbnb
 
+### Stock market data API
+
+Stock quotes, charts, company fundamentals, analyst views, financials, and news.
+
+- **Best for:** stock quotes, price charts, company fundamentals, analyst views, financial statements, and stock news
+- **MCP endpoint:** `https://api.kagelogic.com/mcp/stock-market`
+- **Try it:** `Compare NVDA and AAPL quotes, then show NVDA's analyst targets, recent filings, and next earnings date.`
+- **Docs:** https://kagelogic.com/services/stock-market
+
+<details><summary>Example response</summary>
+
+```json
+{
+  "quotes": [
+    {
+      "symbol": "NVDA",
+      "name": "NVIDIA Corporation",
+      "quoteType": "EQUITY",
+      "exchange": "NMS",
+      "exchangeName": "NasdaqGS",
+      "currency": "USD",
+      "marketState": "OVERNIGHT",
+      "updatedAt": "2026-12-30T21:00:00.000Z",
+      "price": {
+        "last": 136.67,
+        "change": -3.44,
+        "changePercent": -2.45522,
+        "previousClose": 140.11,
+```
+
+Trimmed. Full sample: [`snippets/stock-market.json`](snippets/stock-market.json)
+</details>
+
 
 ## Sports APIs
 

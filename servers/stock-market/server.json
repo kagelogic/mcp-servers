@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.kagelogic/stock-market",
+  "title": "KageLogic Stock Market",
+  "description": "Stock quotes, charts, company fundamentals, analyst views, financials, and news.",
+  "version": "1.0.0",
+  "icons": [
+    {
+      "src": "https://kagelogic.com/kagelogic-light-logo.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
+  "websiteUrl": "https://kagelogic.com/services/stock-market",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.kagelogic.com/mcp/stock-market",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "KageLogic API key as 'Bearer sk_...'; OAuth 2.1 login also works with this header.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "com.kagelogic": {
+        "docs": "https://kagelogic.com/services/stock-market",
+        "pricing": "prepaid credits"
+      }
+    }
+  }
+}
