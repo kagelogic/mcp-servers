@@ -2,7 +2,7 @@
   "openapi": "3.2.1",
   "info": {
     "title": "stock-market API",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Public Gateway REST API for stock-market. JSON success responses use { data, meta: { request_id } }; errors use { error: { code, message, request_id, details? } }. Raw streaming responses and MCP JSON-RPC follow their own protocols. MCP 2026-07-28 endpoint: /mcp/stock-market; MCP tools return the route output schema directly in structuredContent and are listed in x-mcp metadata."
   },
   "servers": [
@@ -3451,7 +3451,7 @@
     "protocolVersion": "2026-07-28",
     "serverInfo": {
       "name": "stock-market",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     "auth": "OAuth 2.1 access token with mcp:access scope or API key fallback via Authorization: Bearer <token>.",
     "tools": [
